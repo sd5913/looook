@@ -5,6 +5,30 @@ const C={ink:'#42384d',dim:'#8b8091',pink:'#ed8eaa',deep:'#d96890',mint:'#82c9b1
 let mouse={x:640,y:400,inside:false}, state='home',last=performance.now(),time=0, flowers=0,carrying=false, targetFlower=-1, bottle=0,flightStep=0,bee={x:170,y:460}, mazeFails=0,mazeCheckpoint=0, cream=0,honeyTime=0,honeyDistance=0,honeyTiles=new Set(),honeyPath=[], chosen=null, placed=[false,false,false],hold={key:null,t:0}, message='',messageTime=0, totalStart=performance.now(), gazeBreaks=0, completedTimes={}, particles=[];
 const flowerPos=[[185,355],[380,464],[600,334],[850,472],[1045,340]],cp=[[310,455],[515,344],[760,450],[1016,336]],mazePath=[{x:166,y:370},{x:365,y:370},{x:365,y:530},{x:610,y:530},{x:610,y:306},{x:890,y:306},{x:890,y:460},{x:1115,y:460}],cake={x:640,y:415,rx:255,ry:155},decorPos=[[450,566],[650,568],[856,568]],decorPlace=[[557,390],[720,394],[638,453]];
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function d(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
+let inputMode = "mouse";
+
+window.LOOOOK_INPUT = {
+  setMode(mode) {
+    const nextMode = mode === "gaze" ? "gaze" : "mouse";
+
+    if (nextMode !== inputMode) {
+      inputMode = nextMode;
+      mouse.inside = false;
+      resetHold();
+    }
+  },
+
+  setGaze(x, y, valid = true) {
+    if (inputMode !== "gaze") return;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+    mouse.x = clamp(x, 0, 1) * W;
+    mouse.y = clamp(y, 0, 1) * H;
+    mouse.inside = Boolean(valid);
+  }
+};
+
 function round(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function txt(t,x,y,size=24,color=C.ink,align='center',weight=600){ctx.fillStyle=color;ctx.font=`${weight} ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y)}
 function ellipse(x,y,rx,ry,fill,stroke,lw=2){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
@@ -75,6 +99,26 @@ if(messageTime>0&&state!=='home'&&state!=='result'){round(424,125,430,43,19,'#ff
 function overlay(title,desc,button){round(320,184,640,350,34,'#fffcf2f4','#ebd9d9');txt(title,640,260,37,C.deep);txt(desc,640,329,21,C.dim);btn(button,452,409,376,69,true)}function chapterDone(title,desc,button){header('LOOOOK','Your adventure continues','★');beeDraw(632,291,1.5);overlay(title,desc,button)}
 function click(){if(state==='home'){if(hit(482,350,350,63))transition('calibration');else if(hit(270,596,210,52))transition('flower');else if(hit(535,596,210,52)){flightStep=0;transition('flight')}else if(hit(800,596,210,52)){cream=0;transition('cream')}}else if(state==='calibration'&&hit(455,506,370,60))transition('flower');else if(state==='flowerDone'&&hit(452,409,376,69)){flightStep=0;transition('flight')}else if(state==='flightDone'&&hit(452,409,376,69))transition('maze');else if(state==='mazeDone'&&hit(452,409,376,69)){cream=0;transition('cream')}else if(state==='creamDone'&&hit(452,409,376,69))transition('honey');else if(state==='honeyDone'&&hit(452,409,376,69))transition('decorate');else if(state==='result'&&hit(500,650,280,51))restart();else if(state==='decorate'&&chosen!==null&&inEllipse(cake.x,cake.y-10,210,118)){placed[chosen]=true;chosen=null;resetHold();toast('Decoration placed!');if(placed.every(Boolean))transition('result')}}
 function pointer(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H;mouse.inside=mouse.x>=0&&mouse.x<=W&&mouse.y>=0&&mouse.y<=H}
-cv.addEventListener('pointermove',pointer);cv.addEventListener('pointerenter',pointer);cv.addEventListener('pointerleave',()=>{mouse.inside=false;resetHold()});cv.addEventListener('pointerdown',e=>{pointer(e);click()});
+
+cv.addEventListener('pointermove', e => {
+  if (inputMode === "mouse") pointer(e);
+});
+
+cv.addEventListener('pointerenter', e => {
+  if (inputMode === "mouse") pointer(e);
+});
+
+cv.addEventListener('pointerleave', () => {
+  if (inputMode !== "mouse") return;
+  mouse.inside = false;
+  resetHold();
+});
+
+cv.addEventListener('pointerdown', e => {
+  if (inputMode !== "mouse") return;
+  pointer(e);
+  click();
+});
+
 function frame(t){let dt=Math.min((t-last)/1000,.045);last=t;update(dt);ctx.clearRect(0,0,W,H);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 })();

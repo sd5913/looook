@@ -1,5 +1,169 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>LOOOOK · The Honey Cake Adventure</title>
-<link rel="stylesheet" href="./css/style.css"></head>
-<body><div class="shell"><canvas id="game" width="1280" height="720" aria-label="LOOOOK interactive honey cake game"></canvas></div><div class="help">Offline game · mouse or trackpad · no server needed</div>
-<script defer src="./js/game.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOOOOK · The Honey Cake Adventure</title>
+
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    #eyePanel {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      z-index: 20;
+      width: 210px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fff9e9;
+      box-shadow: 0 4px 20px #0002;
+      font-size: 12px;
+    }
+
+    #cameraPreview {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      transform: scaleX(-1);
+      border-radius: 8px;
+      background: #222;
+    }
+
+    #eyePanel button {
+      display: block;
+      width: 100%;
+      margin-top: 7px;
+      padding: 9px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: #d96890;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    #eyePanel button:disabled {
+      background: #c9bac2;
+      cursor: not-allowed;
+    }
+
+    #cameraStatus {
+      margin: 8px 0 0;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    #calibrationOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.50);
+    }
+
+    #calibrationOverlay[hidden] {
+      display: none;
+    }
+
+    #calibrationHint {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 80vw;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: #fff;
+      color: #42384d;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    #calibrationTarget {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border: 5px solid white;
+      border-radius: 50%;
+      background: #ed8eaa;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 12px #ed8eaa44;
+    }
+
+    #gazeCursor {
+      position: fixed;
+      z-index: 15;
+      width: 18px;
+      height: 18px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: #00bfa5;
+      box-shadow: 0 0 0 3px #007b7170;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    #gazeCursor[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <canvas
+      id="game"
+      width="1280"
+      height="720"
+      aria-label="LOOOOK game">
+    </canvas>
+  </div>
+
+  <div class="help">
+    Mouse mode or eye mode · localhost required for camera
+  </div>
+
+  <section id="eyePanel" aria-label="Eye tracking controls">
+    <video
+      id="cameraPreview"
+      autoplay
+      playsinline
+      muted>
+    </video>
+
+    <button id="startCamera" type="button">
+      Start Camera
+    </button>
+
+    <button id="calibrateEyes" type="button" disabled>
+      9-Point Calibration
+    </button>
+
+    <button id="useMouse" type="button">
+      Mouse Mode
+    </button>
+
+    <p id="cameraStatus" role="status">
+      Camera not started
+    </p>
+  </section>
+
+  <div
+    id="gazeCursor"
+    hidden
+    aria-hidden="true">
+  </div>
+
+  <div id="calibrationOverlay" hidden>
+    <div id="calibrationHint">
+      Look at the pink dot
+    </div>
+
+    <div id="calibrationTarget"></div>
+  </div>
+
+  <script defer src="./js/game.js"></script>
+  <script type="module" src="./js/gaze.js"></script>
+</body>
+</html>
