@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190" viewBox="0 0 160 190">
+  <!-- LOOOOK Chapter 1: flat flower, flower centre is at 80,73 -->
+  <path d="M80 83 C79 110 79 139 80 175" fill="none" stroke="#639E67" stroke-width="9" stroke-linecap="round"/>
+  <path d="M77 138 C56 113 40 116 34 130 C39 150 59 156 78 145Z" fill="#79B778" stroke="#4F9059" stroke-width="2"/>
+  <path d="M82 150 C100 128 124 128 130 144 C124 162 103 165 82 157Z" fill="#85C180" stroke="#4F9059" stroke-width="2"/>
+  <ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(0 80 73)"/>
+<ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(60 80 73)"/>
+<ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(120 80 73)"/>
+<ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(180 80 73)"/>
+<ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(240 80 73)"/>
+<ellipse cx="80" cy="38" rx="24" ry="34" fill="#F3A3BE" stroke="#D48962" stroke-width="2.3" transform="rotate(300 80 73)"/>
+  <circle cx="80" cy="73" r="24" fill="#F9D36B" stroke="#CD9D4C" stroke-width="3"/>
+  <ellipse cx="72" cy="65" rx="6" ry="4" fill="#FFEBAB" opacity="0.9" transform="rotate(-28 72 65)"/>
+</svg>

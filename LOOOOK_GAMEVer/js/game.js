@@ -16,6 +16,29 @@ const C={
 let mouse={x:640,y:400,inside:false};
 let state='home',last=performance.now(),time=0;
 let flowers=0,carrying=false,targetFlower=-1,bottle=0;
+// LOOOOK_CH1_JAR_V3: animated collection sequence; no jar gaze target.
+const jarCenter={x:640,y:603};
+const beeIdlePos={x:105,y:505};
+const collectedFlowers=new Set();
+let collectPhase='idle', collectClock=0;
+// LOOOOK_CH1_CELEBRATION_V6: short confetti flourish, then gaze-selectable overlay.
+const chapter1CelebrateDelay=1.25;
+let visibleBottle=0, pendingFlower=-1;
+// LOOOOK_CH1_POLISH_V4: keep the bee near the jar after each delivery.
+const collectDurations={toFlower:.75,collect:.42,toJar:.85,pour:.58};
+let beeRestPos={...beeIdlePos};
+let beeLegStart={...beeIdlePos};
+let beeFacing=-1; // The original bee artwork faces left; +1 faces right.
+let beePreviousPos=null;
+const beeDirectionThreshold=0.25;
+const easeBee=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function beePath(a,b,t,arc=32){
+  const p=easeBee(t);
+  return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p-Math.sin(Math.PI*p)*arc};
+}
+function flowerBeePoint(i){return {x:flowerPos[i][0]-69,y:flowerPos[i][1]-45};}
+const jarBeePoint={x:jarCenter.x-108,y:jarCenter.y-106};
+
 let flightStep=0,bee={x:170,y:460};
 let mazeFails=0,mazeCheckpoint=0;
 let cream=0,honeyTime=0,honeyDistance=0;
@@ -176,6 +199,7 @@ function transition(s){
   time=0;
   resetHold();
   clearMenuHeat();
+  if(s==='flower'){collectPhase='idle';collectClock=0;pendingFlower=-1;carrying=false;beeRestPos={...beeIdlePos};beeLegStart={...beeIdlePos};beeFacing=-1;beePreviousPos=null;}
   if(s==='flight')bee={x:165,y:478};
   if(s==='maze'){
     bee={x:166,y:370};
@@ -185,7 +209,10 @@ function transition(s){
 }
 function restart(){
   flowers=0;carrying=false;targetFlower=-1;
-  bottle=0;flightStep=0;cream=0;
+  bottle=0;visibleBottle=0;collectedFlowers.clear();
+  collectPhase='idle';collectClock=0;pendingFlower=-1;
+  beeRestPos={...beeIdlePos};beeLegStart={...beeIdlePos};beeFacing=-1;beePreviousPos=null;
+  flightStep=0;cream=0;
   honeyTime=0;honeyDistance=0;
   honeyTiles.clear();honeyPath=[];
   chosen=null;placed=[false,false,false];
@@ -193,7 +220,37 @@ function restart(){
   totalStart=performance.now();
   transition('home');
 }
+
+// LOOOOK_CH1_GARDEN_BACKGROUND_V1
+// Member C approved garden artwork; all interactive objects remain separate.
+const chapter1GardenBackground = new Image();
+chapter1GardenBackground.src = './assets/backgrounds/chapter1-garden.png';
+
+function chapter1GardenAir() {
+  // Approved background is a single PNG: its original clouds stay static.
+  // These translucent, very slow-moving clouds add gentle atmosphere without
+  // moving gaze targets. Keep opacity low to avoid distracting from flowers.
+  ctx.save();
+  ctx.globalAlpha = 0.20;
+  const clouds = [
+    {x:175,y:253,w:53,speed:5.0},
+    {x:976,y:280,w:64,speed:3.7}
+  ];
+  for (let i=0;i<clouds.length;i++) {
+    const c=clouds[i];
+    const dx=Math.sin(time*.12+i*1.3)*c.speed*3;
+    ellipse(c.x+dx,c.y,c.w,13,'#ffffff');
+    ellipse(c.x+dx+24,c.y-9,c.w*.56,17,'#ffffff');
+  }
+  ctx.restore();
+}
+
 function sky(){
+  if ((state === 'flower' || state === 'flowerDone') && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
+    ctx.drawImage(chapter1GardenBackground, 0, 0, W, H);
+    chapter1GardenAir();
+    return;
+  }
   const gr=ctx.createLinearGradient(0,0,0,H);
   gr.addColorStop(0,'#d8eff5');
   gr.addColorStop(.65,'#f6f8dd');
@@ -208,6 +265,9 @@ function sky(){
   ellipse(1067,93,48,48,'#ffe6a3');
 }
 function grass(){
+  if ((state === 'flower' || state === 'flowerDone') && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
+    return; // Garden image already includes rolling grass.
+  }
   ctx.fillStyle='#c1dca2';
   ctx.beginPath();
   ctx.moveTo(0,596);
@@ -270,7 +330,7 @@ for (const eyeState of ['open', 'blink']) {
     beeFrames[eyeState].push(poses);
   }
 }
-function beeDraw(x, y, scale = 1) {
+function beeDraw(x, y, scale = 1, facing = -1) {
   const wingFrame = Math.floor(time * 10) % 4;
   const antennaFrame = Math.floor(time / 0.7) % 8;
   const isBlinking = (time % 4.7) > 4.55;
@@ -279,17 +339,22 @@ function beeDraw(x, y, scale = 1) {
   const ready = image && image.complete && image.naturalWidth > 0;
   const backupReady = backup.complete && backup.naturalWidth > 0;
   const selected = ready ? image : (backupReady ? backup : null);
-  if (!selected) {
-    beeDrawFallback(x, y, scale);
-    return;
-  }
   const width = 110 * scale;
   const height = 89 * scale;
   const floatY = Math.sin(time * 2.2) * 4;
-  ctx.drawImage(selected, x - width / 2, y - height / 2 + floatY, width, height);
+  ctx.save();
+  ctx.translate(x, y + floatY);
+  // Artwork currently faces left. Flip horizontally only while facing right.
+  if (facing > 0) ctx.scale(-1, 1);
+  if (selected) {
+    ctx.drawImage(selected, -width / 2, -height / 2, width, height);
+  } else {
+    beeDrawFallback(0, 0, scale);
+  }
+  ctx.restore();
 }
 
-function flowerDraw(x,y,col='#f39dba',s=1){
+function flowerDrawFallback(x,y,col='#f39dba',s=1){
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(s,s);
@@ -308,16 +373,138 @@ function flowerDraw(x,y,col='#f39dba',s=1){
   }
   ctx.restore();
 }
+// LOOOOK_FLOWERS_V1 — Independent SVG flowers for Chapter 1.
+// Existing gaze target coordinates, hitboxes, dwell logic and other chapters are unchanged.
+const flowerAssetNames = [
+  'flower-pink.svg', 'flower-orange.svg', 'flower-purple.svg',
+  'flower-rose.svg', 'flower-blue.svg'
+];
+const flowerAssetColors = [
+  '#eb9cbb', '#f1bf81', '#c0aee2', '#f2a7c0', '#b2cdd8'
+];
+const flowerImages = flowerAssetNames.map(name => {
+  const img = new Image();
+  img.src = './assets/flowers/' + name;
+  return img;
+});
+function flowerDraw(x,y,col='#f39dba',s=1){
+  const index = flowerAssetColors.indexOf(String(col).toLowerCase());
+  const img = index >= 0 ? flowerImages[index] : null;
+  if (img && img.complete && img.naturalWidth > 0) {
+    // SVG's flower center is (80,73). Align this to the original game's (x,y).
+    ctx.drawImage(img, x - 80*s, y - 73*s, 160*s, 190*s);
+  } else {
+    flowerDrawFallback(x,y,col,s);
+  }
+}
+
+// LOOOOK_CH1_JAR_V3: approved wooden lid + cream cloth + bee charm.
+const honeyJarFrame=new Image();
+honeyJarFrame.src='./assets/objects/honey-jar-frame.svg';
 function jar(x,y,fill=0){
-  round(x-65,y-69,130,142,26,'#ffffffb9','#9cc9cb');
   ctx.save();
+  ctx.translate(x-100,y-112);
+  ctx.scale(200/240,225/270);
+  // Honey sits behind the transparent glass artwork.
   ctx.beginPath();
-  ctx.roundRect(x-57,y-58,114,125,20);
+  ctx.moveTo(52,85);
+  ctx.bezierCurveTo(36,99,32,115,31,135);
+  ctx.lineTo(29,208);
+  ctx.quadraticCurveTo(29,256,80,254);
+  ctx.lineTo(162,254);
+  ctx.quadraticCurveTo(211,255,210,210);
+  ctx.lineTo(208,135);
+  ctx.bezierCurveTo(207,109,198,92,190,85);
+  ctx.closePath();
   ctx.clip();
-  round(x-57,y+67-fill*125,114,fill*125,5,'#f7bb49');
+  ctx.fillStyle='#e7f7f8a8';
+  ctx.fillRect(25,84,195,173);
+  const f=clamp(fill,0,1);
+  if(f>0){
+    const upper=255-f*165;
+    ctx.fillStyle='#ffcb53';
+    ctx.beginPath();
+    ctx.moveTo(28,upper);
+    ctx.quadraticCurveTo(120,upper-8+Math.sin(time*3)*1.8,212,upper);
+    ctx.lineTo(212,270);
+    ctx.lineTo(28,270);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle='#f5a72c9c';
+    ctx.fillRect(31,upper+12,177,170);
+    ctx.strokeStyle='#ffe68d';
+    ctx.lineWidth=7;
+    ctx.beginPath();
+    ctx.moveTo(44,upper+5);
+    ctx.quadraticCurveTo(120,upper-6,198,upper+4);
+    ctx.stroke();
+  }
   ctx.restore();
-  round(x-54,y-82,108,25,10,'#e7a5ad','#cc879c');
-  txt('HONEY',x,y+5,16,'#80616c');
+  if(honeyJarFrame.complete&&honeyJarFrame.naturalWidth){
+    ctx.drawImage(honeyJarFrame,x-100,y-112,200,225);
+  }else{
+    // SVG load failure fallback: keep jar visible without changing game state.
+    round(x-77,y-57,154,166,35,'#f8fdfb77','#9bb9bd');
+    round(x-73,y-94,146,42,19,'#f5d199','#9b645a');
+  }
+  // Percentage is always programmatically drawn and kept legible.
+  round(x-37,y+49,74,31,15,'#fff7ddf0');
+  txt(`${Math.round(fill*100)}%`,x,y+65,22,'#895169','center',800);
+}
+function honeyDrop(x,y,size=12){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.beginPath();
+  ctx.moveTo(0,-size);
+  ctx.bezierCurveTo(size*.5,-size*.1,size*.8,size*.25,size*.6,size*.75);
+  ctx.arc(0,size*.23,size*.62,0,Math.PI,false);
+  ctx.bezierCurveTo(-size*.8,size*.25,-size*.5,-size*.1,0,-size);
+  ctx.closePath();
+  ctx.fillStyle='#ffc744';ctx.fill();
+  ctx.strokeStyle='#eaa52e';ctx.lineWidth=2;ctx.stroke();
+  ellipse(-size*.18,size*.1,size*.12,size*.22,'#fff5b4');
+  ctx.restore();
+}
+function chapter1BeePosition(){
+  if(collectPhase==='idle'||pendingFlower<0)return beeRestPos;
+  const toFlower=flowerBeePoint(pendingFlower);
+  if(collectPhase==='toFlower')return beePath(beeLegStart,toFlower,collectClock/collectDurations.toFlower,35);
+  if(collectPhase==='collect')return toFlower;
+  if(collectPhase==='toJar')return beePath(toFlower,jarBeePoint,collectClock/collectDurations.toJar,54);
+  if(collectPhase==='pour')return jarBeePoint;
+  return beeRestPos;
+}
+function chapter1BeeFacing(pos){
+  // Update only when there is meaningful horizontal movement; otherwise
+  // hold the last direction while collecting, pouring or hovering.
+  if(beePreviousPos){
+    const dx=pos.x-beePreviousPos.x;
+    if(Math.abs(dx)>beeDirectionThreshold) beeFacing=dx>0?1:-1;
+  }
+  beePreviousPos={x:pos.x,y:pos.y};
+  return beeFacing;
+}
+// LOOOOK_CH1_FLOWER_SWAY_V5: visible, gentle sway around each flower stem.
+function flowerSway(i){
+  if(collectedFlowers.has(i))return 0;
+  // Different phases keep the five flowers from moving in lockstep.
+  const angle=Math.sin(time*1.25+i*1.55)*0.070;
+  // Smoothly settle while the flower is being focused, without moving its gaze target.
+  if(hold.key==='flower-'+i && collectPhase==='idle'){
+    return angle*Math.max(0,1-hold.t/0.40);
+  }
+  return angle;
+}
+
+function chapter1CollectionDecor(){
+  if(pendingFlower<0)return;
+  const b=chapter1BeePosition();
+  if(collectPhase==='toJar')honeyDrop(b.x+27,b.y+30,9);
+  if(collectPhase==='pour'){
+    const t=easeBee(collectClock/collectDurations.pour);
+    honeyDrop(jarBeePoint.x+34+(jarCenter.x-jarBeePoint.x-34)*t,
+              jarBeePoint.y+26+(jarCenter.y-70-jarBeePoint.y-26)*t,10);
+  }
 }
 function cakeDraw(){
   ellipse(cake.x,cake.y+71,280,165,'#b07e8466');
@@ -378,32 +565,47 @@ function update(dt){
   if(messageTime>0)messageTime-=dt;
 
   if(state==='flower'){
-    if(!carrying){
-      let index=flowerPos.findIndex(p=>
-        inEllipse(p[0],p[1],
+    if(collectPhase==='idle'){
+      const index=flowerPos.findIndex((p,i)=>
+        !collectedFlowers.has(i)&&inEllipse(p[0],p[1],
           inputMode==='gaze'?86:52,
           inputMode==='gaze'?80:58)
       );
-      if(dwell('flower-'+index,index>=0,dt,
-        inputMode==='gaze'?1.6:5)){
+      if(dwell('flower-'+index,index>=0,dt,5)){
+        pendingFlower=index;
         targetFlower=index;
         carrying=true;
-        bee.x=flowerPos[index][0]-65;
-        bee.y=flowerPos[index][1]-50;
-        toast('Nectar collected! Look at the honey jar.');
+        beeLegStart={...beeRestPos};
+        collectPhase='toFlower';
+        collectClock=0;
+        toast('Great! Bee is collecting nectar!');
       }
-    }else if(dwell(
-      'jar',
-      inEllipse(1060,510,
-        inputMode==='gaze'?115:82,
-        inputMode==='gaze'?115:93),
-      dt,inputMode==='gaze'?1.6:5
-    )){
-      flowers++;
-      bottle=flowers/5;
-      carrying=false;
-      toast('Honey +20%!');
-      if(flowers>=5)transition('flowerDone');
+    }else{
+      // Interaction locked only during the short collection animation.
+      collectClock+=dt;
+      if(collectClock>=collectDurations[collectPhase]){
+        const finished=collectPhase;
+        collectClock=0;
+        if(finished==='toFlower')collectPhase='collect';
+        else if(finished==='collect')collectPhase='toJar';
+        else if(finished==='toJar')collectPhase='pour';
+        else if(finished==='pour'){
+          collectedFlowers.add(pendingFlower);
+          flowers=collectedFlowers.size;
+          bottle=flowers/5;
+          visibleBottle=bottle;
+          // Stay hovering beside the jar; next collection starts from here.
+          beeRestPos={...jarBeePoint};
+          collectPhase='idle';carrying=false;pendingFlower=-1;targetFlower=-1;
+          toast(`Honey collected! ${flowers*20}%`);
+          if(flowers>=5)transition('flowerDone');
+        }
+      }
+      if(collectPhase==='pour'){
+        const target=(collectedFlowers.size+1)/5;
+        visibleBottle=collectedFlowers.size/5 +
+          (target-collectedFlowers.size/5)*easeBee(collectClock/collectDurations.pour);
+      }
     }
 
   }else if(state==='flight'){
@@ -598,43 +800,44 @@ function draw(){
     ellipse(640,416,30,30,'#fffdf9');
     btn('BEGIN COLLECTING',455,506,370,60,true);
 
-  }else if(state==='flower'){
-    header(
-      'CHAPTER 1 · COLLECT THE HONEY',
-      carrying
-        ? (inputMode==='gaze'
-          ? 'Look at the jar to store nectar'
-          : 'Hold over the jar for 5 seconds')
-        : (inputMode==='gaze'
-          ? 'Look at a flower to collect nectar'
-          : 'Hold on any flower for 5 seconds'),
-      `${flowers}/5`
-    );
+  }else if(state==='flower' || state==='flowerDone'){
+    const completed=state==='flowerDone';
+    header('CHAPTER 1 · COLLECT THE HONEY',
+      completed ? 'Sweet success! Your honey jar is full!' :
+      collectPhase==='idle'?'Hold on any flower for 5 seconds':
+      'Watch the bee deliver the nectar!',
+      `${flowers}/5`);
     for(let i=0;i<5;i++){
-      flowerDraw(
-        ...flowerPos[i],
-        ['#eb9cbb','#f1bf81','#c0aee2',
-         '#f2a7c0','#b2cdd8'][i]
-      );
-      if(!carrying&&hold.key==='flower-'+i){
-        ring(...flowerPos[i],
-          hold.t/(inputMode==='gaze'?1.6:5),55);
+      // Rotate only the drawing around the stem base. Gaze hitboxes stay fixed.
+      ctx.save();
+      const [fx,fy]=flowerPos[i];
+      const pivotY=fy+108;
+      ctx.translate(fx,pivotY);
+      ctx.rotate(flowerSway(i));
+      ctx.translate(-fx,-pivotY);
+      flowerDraw(...flowerPos[i],
+        ['#eb9cbb','#f1bf81','#c0aee2','#f2a7c0','#b2cdd8'][i]);
+      ctx.restore();
+      if(collectedFlowers.has(i)){
+        ellipse(flowerPos[i][0]+42,flowerPos[i][1]-45,15,15,'#ffecb4','#fff7d9',2);
+        txt('✓',flowerPos[i][0]+42,flowerPos[i][1]-45,18,'#8a7652');
+      }
+      if(collectPhase==='idle'&&hold.key==='flower-'+i)
+        ring(...flowerPos[i],hold.t/5,55);
+    }
+    // Same garden scene and sprites remain visible behind the final panel.
+    jar(jarCenter.x,jarCenter.y,visibleBottle);
+    if(!completed)chapter1CollectionDecor();
+    const pos=chapter1BeePosition();
+    beeDraw(pos.x,pos.y,1.2,completed ? -1 : chapter1BeeFacing(pos));
+    if(!completed){
+      txt(collectPhase==='idle'?'NECTAR WAITING':'NECTAR DELIVERY',153,574,17,C.ink);
+    }else{
+      chapter1Confetti(time);
+      if(time>=0.65){
+        chapter1CelebrationPanel(clamp((time-0.65)/0.55,0,1));
       }
     }
-    jar(1060,510,bottle);
-    if(carrying&&hold.key==='jar')
-      ring(1060,510,hold.t/(inputMode==='gaze'?1.6:5),93);
-    beeDraw(carrying?bee.x:105,505,1.2);
-    txt('NECTAR '+(carrying?'READY':'WAITING'),
-      153,574,17,C.ink);
-    gardenDecor();
-
-  }else if(state==='flowerDone'){
-    chapterDone(
-      'Chapter 1 complete!',
-      'Your honey jar is full. Time to fly home!',
-      'FLY HOME'
-    );
 
   }else if(state==='flight'){
     header(
@@ -871,6 +1074,52 @@ function draw(){
   }
 }
 
+// Completion effects use only Canvas shapes; no additional image assets needed.
+function chapter1Confetti(t){
+  const colors=['#f1a6bd','#f5c95c','#a5cfb5','#b6a9e0','#a6cfe4'];
+  ctx.save();
+  const active=clamp(t/0.4,0,1)*clamp((3.2-t)/0.9,0,1);
+  // Deterministic positions keep the animation smooth between frames.
+  for(let i=0;i<54;i++){
+    const seed=((i*73+29)%101)/101;
+    const x0=75+((i*137)%1130);
+    const speed=64+(i%7)*19;
+    const x=x0+Math.sin(t*1.5+i*1.23)*18;
+    const y=-55-((i*31)%230)+t*speed;
+    if(y<105||y>H+18)continue; // keep the top UI readable
+    ctx.save();
+    ctx.globalAlpha=active*0.83;
+    ctx.translate(x,y);
+    ctx.rotate(t*(0.8+(i%5)*0.13)+i);
+    ctx.fillStyle=colors[i%colors.length];
+    if(i%3===0)ellipse(0,0,4.5,4.5,colors[i%colors.length]);
+    else ctx.fillRect(-3.5,-6,7,12);
+    ctx.restore();
+  }
+  // A small golden sparkle above the full jar.
+  for(let i=0;i<6;i++){
+    const a=i*TAU/6+t*0.14;
+    const radius=104+7*Math.sin(t*3+i);
+    const x=jarCenter.x+Math.cos(a)*radius;
+    const y=jarCenter.y-110+Math.sin(a)*55;
+    ctx.globalAlpha=active*0.72;
+    ellipse(x,y,3.5+Math.sin(t*4+i),3.5+Math.sin(t*4+i),'#ffc650');
+  }
+  ctx.restore();
+}
+function chapter1CelebrationPanel(progress){
+  const alpha=progress*progress*(3-2*progress);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  // Same button placement as the original game, so mouse and gaze targets remain valid.
+  round(320,184+(1-alpha)*18,640,350,34,'#fffcf2f0','#ebd9d9');
+  txt('Chapter 1 complete!',640,260+(1-alpha)*18,37,C.deep);
+  txt('Great job! Your honey jar is full.',640,325+(1-alpha)*18,21,C.dim);
+  txt('Ready to fly home?',640,357+(1-alpha)*18,19,C.dim);
+  btn('FLY HOME',452,409,376,69,true);
+  ctx.restore();
+}
+
 function overlay(title,desc,button){
   round(320,184,640,350,34,
     '#fffcf2f4','#ebd9d9');
@@ -900,7 +1149,7 @@ function click(){
     }
   }else if(state==='calibration'&&hit(455,506,370,60)){
     transition('flower');
-  }else if(state==='flowerDone'&&hit(452,409,376,69)){
+  }else if(state==='flowerDone'&&time>=chapter1CelebrateDelay&&hit(452,409,376,69)){
     flightStep=0;
     transition('flight');
   }else if(state==='flightDone'&&hit(452,409,376,69)){
@@ -961,9 +1210,9 @@ function menuActions(){
     calibration:[
       ['continue',455,506,370,60]
     ],
-    flowerDone:[
+    flowerDone:time>=chapter1CelebrateDelay ? [
       ['next',452,409,376,69]
-    ],
+    ] : [],
     flightDone:[
       ['next',452,409,376,69]
     ],

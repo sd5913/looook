@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="540" viewBox="0 0 240 270">
+<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe5a7"/><stop offset="1" stop-color="#e7ae6a"/></linearGradient><linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5d8"/><stop offset="1" stop-color="#f3d9ac"/></linearGradient></defs>
+<!-- glass outline, remains translucent so code-controlled honey is visible -->
+<path d="M52 78 Q33 92 32 121 L28 208 Q28 253 78 257 L166 257 Q214 254 213 211 L209 125 Q209 95 190 78Z" fill="#e2f5f6" fill-opacity=".30" stroke="#8daab0" stroke-width="5"/>
+<!-- small glass highlights -->
+<path d="M53 109 Q43 132 45 179" fill="none" stroke="white" stroke-opacity=".80" stroke-width="11" stroke-linecap="round"/>
+<ellipse cx="184" cy="205" rx="6" ry="15" fill="#ffffff" fill-opacity=".48"/>
+<!-- cream cloth skirt -->
+<path d="M44 69 Q49 55 74 61 L172 61 Q198 58 200 71 L219 93 Q213 109 197 102 Q187 116 171 106 Q157 120 143 109 Q126 121 112 107 Q94 119 80 106 Q64 117 50 103 Q31 109 24 96Z" fill="url(#cloth)" stroke="#9b645a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M53 77 L64 97 M78 72 L88 102 M172 72 L162 105 M193 76 L183 96" stroke="#e7c68c" stroke-width="7" opacity=".55"/>
+<!-- wooden lid -->
+<rect x="37" y="33" width="168" height="47" rx="21" fill="url(#wood)" stroke="#955f4d" stroke-width="5"/>
+<ellipse cx="121" cy="35" rx="82" ry="22" fill="#ffe6ae" stroke="#955f4d" stroke-width="5"/>
+<path d="M64 32 Q114 17 167 30" fill="none" stroke="#fff6d8" stroke-width="5" stroke-linecap="round"/>
+<!-- tied ribbon, right-side tag -->
+<path d="M166 78 Q150 59 153 89 Q171 95 175 81 Q191 64 193 81 Q193 96 175 84 M171 85 Q170 101 162 112 M177 86 Q187 101 187 109" fill="#f2aca5" stroke="#965e5a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="174" cy="84" r="7" fill="#fbe3c6" stroke="#965e5a" stroke-width="3"/>
+<path d="M190 101 L214 108 L222 137 Q222 145 210 147 L184 136 Q178 132 181 121Z" fill="#fff4d9" stroke="#9b645a" stroke-width="3"/>
+<path d="M191 98 L199 111" stroke="#9b645a" stroke-width="2"/>
+<!-- bee charm -->
+<ellipse cx="200" cy="127" rx="9" ry="7" fill="#ffd15d" stroke="#b57630" stroke-width="1.7"/>
+<path d="M197 122 L197 132 M202 122 L202 132" stroke="#a75e2f" stroke-width="2"/>
+<ellipse cx="196" cy="119" rx="5" ry="4" fill="#c9f0ee" stroke="#8cb9bf" stroke-width="1"/>
+<ellipse cx="205" cy="119" rx="5" ry="4" fill="#c9f0ee" stroke="#8cb9bf" stroke-width="1"/>
+<!-- outlined honeycomb label, center unobstructed -->
+<path d="M120 144 L140 156 L140 180 L120 192 L100 180 L100 156Z" fill="#fff3d4" fill-opacity=".5" stroke="#f2c17a" stroke-width="4"/>
+<path d="M120 154 L131 160 L131 176 L120 183 L109 176 L109 160Z" fill="#ffdfa0" fill-opacity=".52"/>
+</svg>
