@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260">
+  <title>LOOOOK Bee Main</title>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- back wing -->
+    <g transform="rotate(0 179 108)"><path d="M166 99 C170 41 211 12 236 37 C256 60 220 112 185 130Z" fill="#B8F2F5" stroke="#D99036" stroke-width="4"/></g>
+    <!-- front wing -->
+    <g transform="rotate(0 142 112)"><path d="M115 94 C94 38 110 9 139 15 C169 21 173 79 156 123Z" fill="#B8F2F5" stroke="#D99036" stroke-width="4"/>
+    <path d="M124 33 C111 52 115 77 126 91" fill="none" stroke="#E2FCFC" stroke-width="8" opacity=".8"/></g>
+    <!-- rear small stinger -->
+    <path d="M278 150 L301 157 L278 166Z" fill="#B16D23" stroke="#90551F" stroke-width="3"/>
+    <!-- feet behind body -->
+    <path d="M113 193 Q117 216 126 219 Q140 217 142 189" fill="#FFE75E" stroke="#D99432" stroke-width="4"/>
+    <path d="M221 188 Q218 216 230 220 Q243 217 246 188" fill="#FFE75E" stroke="#D99432" stroke-width="4"/>
+    <!-- body -->
+    <ellipse cx="182" cy="146" rx="107" ry="76" fill="#FFC15A" stroke="#D99036" stroke-width="4"/>
+    <!-- rounded stripes clipped to silhouette -->
+    <defs><clipPath id="body"><ellipse cx="182" cy="146" rx="104" ry="73"/></clipPath></defs>
+    <g clip-path="url(#body)">
+      <path d="M163 67 Q205 136 166 220 L188 220 Q232 131 185 63Z" fill="#F6A536"/>
+      <path d="M214 73 Q260 138 229 215 L251 206 Q276 139 237 77Z" fill="#FFEA58"/>
+      <path d="M253 92 Q284 136 267 190 L280 177 Q302 142 268 97Z" fill="#E9A12D"/>
+    </g>
+    <!-- antennae behind face -->
+    <!-- LOOOOK_ANTENNA_V3 -->
+    <g transform="rotate(1.31 80 91)">
+      <path d="M80 91 Q61 56 53 49" fill="none" stroke="#D88B33" stroke-width="7"/>
+      <circle cx="52" cy="46" r="11" fill="#FFE650" stroke="#D99036" stroke-width="3"/>
+    </g>
+    <g transform="rotate(2.2 114 78)">
+      <path d="M114 78 Q116 42 131 38" fill="none" stroke="#D88B33" stroke-width="7"/>
+      <circle cx="132" cy="37" r="11" fill="#FFE650" stroke="#D99036" stroke-width="3"/>
+    </g>
+    
+    
+    <!-- face -->
+    <ellipse cx="84" cy="141" rx="65" ry="69" fill="#FFF36B" stroke="#D99036" stroke-width="4"/>
+    <ellipse cx="56" cy="143" rx="8" ry="10" fill="#191919"/>
+    <ellipse cx="99" cy="152" rx="9" ry="11" fill="#191919"/>
+    <ellipse cx="119" cy="175" rx="11" ry="6" fill="#FFA77A" opacity=".6"/>
+  </g>
+</svg>

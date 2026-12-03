@@ -231,7 +231,7 @@ function header(chapter,prompt,count){
   round(1097,44,127,48,23,'#fbe7ef');
   txt(count,1160,68,22,C.deep);
 }
-function beeDraw(x,y,scale=1){
+function beeDrawFallback(x,y,scale=1){
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(scale,scale);
@@ -249,6 +249,46 @@ function beeDraw(x,y,scale=1){
   ctx.stroke();
   ctx.restore();
 }
+
+// =========================================
+// LOOOOK_BEE_ASSET_V1
+// Visual design by Member C
+// =========================================
+
+// LOOOOK_BEE_ANIMATION_V2
+// LOOOOK_BEE_ANTENNA_SLOW_V4 — Member C visual refinement.
+// Independent subtle antenna loop (~5.6 s); wings and blink continue as before.
+const beeFrames = { open: [], blink: [] };
+for (const eyeState of ['open', 'blink']) {
+  for (let wing = 0; wing < 4; wing++) {
+    const poses = [];
+    for (let antenna = 0; antenna < 8; antenna++) {
+      const image = new Image();
+      image.src = `./assets/characters/bee-animation/bee-${eyeState}-${wing}-antenna-${antenna}.svg`;
+      poses.push(image);
+    }
+    beeFrames[eyeState].push(poses);
+  }
+}
+function beeDraw(x, y, scale = 1) {
+  const wingFrame = Math.floor(time * 10) % 4;
+  const antennaFrame = Math.floor(time / 0.7) % 8;
+  const isBlinking = (time % 4.7) > 4.55;
+  const image = beeFrames[isBlinking ? 'blink' : 'open'][wingFrame][antennaFrame];
+  const backup = beeFrames.open[0][0];
+  const ready = image && image.complete && image.naturalWidth > 0;
+  const backupReady = backup.complete && backup.naturalWidth > 0;
+  const selected = ready ? image : (backupReady ? backup : null);
+  if (!selected) {
+    beeDrawFallback(x, y, scale);
+    return;
+  }
+  const width = 110 * scale;
+  const height = 89 * scale;
+  const floatY = Math.sin(time * 2.2) * 4;
+  ctx.drawImage(selected, x - width / 2, y - height / 2 + floatY, width, height);
+}
+
 function flowerDraw(x,y,col='#f39dba',s=1){
   ctx.save();
   ctx.translate(x,y);
