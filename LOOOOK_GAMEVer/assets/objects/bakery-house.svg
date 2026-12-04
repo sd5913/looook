@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+<!-- LOOOOK bakery v2: cream rounded roof, alternating scalloped awning, cupcake and steaming chimney -->
+<ellipse cx="130" cy="244" rx="117" ry="12" fill="#a0c993" opacity=".36"/>
+<g stroke="#a46f64" stroke-linejoin="round" stroke-linecap="round">
+<!-- Chimney behind roof -->
+<rect x="192" y="48" width="30" height="74" rx="6" fill="#ffebd8" stroke-width="3.5"/>
+<rect x="187" y="45" width="40" height="12" rx="4" fill="#f1c9b6" stroke-width="3"/>
+<!-- LOOOOK_SMOKE_FIX_31: no static chimney steam; animated puffs appear via game.js. -->
+<!-- Main bakery body -->
+<rect x="33" y="120" width="195" height="115" rx="12" fill="#ffefe0" stroke-width="4"/>
+<!-- Cream round roof -->
+<path d="M19 137 Q25 106 47 98 Q56 69 79 70 Q130 21 177 71 Q204 67 215 100 Q238 105 244 137Z" fill="#fffbef" stroke-width="4"/>
+<!-- Tiny cupcake roof sign -->
+<path d="M108 95 L114 119 Q130 125 145 119 L151 95Z" fill="#f6ba89" stroke-width="3"/>
+<path d="M105 96 Q101 86 110 82 Q108 71 119 69 Q126 58 134 69 Q146 65 150 80 Q160 86 154 96Z" fill="#fffaf4" stroke-width="3"/>
+<circle cx="120" cy="83" r="2.5" fill="#eda6ab" stroke="none"/><circle cx="137" cy="81" r="2.5" fill="#edc878" stroke="none"/><circle cx="131" cy="91" r="2.5" fill="#ed9faf" stroke="none"/>
+<!-- Pink & cream striped scalloped shop awning -->
+<path d="M16 136 H244 V154 Q234 170 225 155 Q211 174 196 156 Q180 174 164 156 Q147 175 130 156 Q112 175 96 156 Q78 174 63 156 Q45 174 31 156 Q22 168 16 154Z" fill="#f7bdc9" stroke-width="3"/>
+<path d="M47 137 H83 V155 Q65 173 47 155Z M116 137 H151 V155 Q133 174 116 156Z M184 137 H215 V155 Q198 173 184 155Z" fill="#fff6eb" stroke="none"/>
+<!-- Paned windows -->
+<rect x="55" y="171" width="40" height="43" rx="4" fill="#cde8e5" stroke-width="3"/>
+<path d="M75 172 V214 M56 192 H94" fill="none" stroke-width="2.5"/>
+<rect x="163" y="171" width="40" height="43" rx="4" fill="#cde8e5" stroke-width="3"/>
+<path d="M183 172 V214 M164 192 H202" fill="none" stroke-width="2.5"/>
+<!-- Rounded pink door -->
+<path d="M111 235 V199 Q111 178 131 178 Q151 178 151 199 V235Z" fill="#e8a8ae" stroke-width="4"/>
+<circle cx="141" cy="210" r="3.5" fill="#fff6d5" stroke="none"/>
+<!-- Door step -->
+<rect x="103" y="231" width="58" height="9" rx="4" fill="#cbb7a4" stroke="none"/>
+</g>
+<!-- Small base greenery belongs to the house itself -->
+<path d="M6 232 Q8 218 22 219 Q31 203 44 218 Q60 212 64 235Z M196 235 Q201 221 214 221 Q224 207 234 221 Q249 220 255 236Z" fill="#aed6a0"/>
+</svg>

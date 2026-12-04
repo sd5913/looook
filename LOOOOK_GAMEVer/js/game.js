@@ -39,8 +39,51 @@ function beePath(a,b,t,arc=32){
 function flowerBeePoint(i){return {x:flowerPos[i][0]-69,y:flowerPos[i][1]-45};}
 const jarBeePoint={x:jarCenter.x-108,y:jarCenter.y-106};
 
+// LOOOOK_CH2_MAZE_CELEBRATION_V2
+const chapter2MazePanelDelay=1.22;
+function chapter2MazeConfetti(t){
+  // Deterministic paper pieces: no per-frame randomness or flashing.
+  const colors=['#f3abc2','#f6d07a','#b3d5ad','#bfc8e7','#f3c7a0'];
+  const fade=clamp(t/0.35,0,1)*clamp((3.1-t)/1.0,0,1);
+  ctx.save();
+  for(let i=0;i<48;i++){
+    const x=65+(i*137)%1148+Math.sin(i*1.27+t*1.5)*14;
+    const y=-40-(i*43)%210+t*(78+(i%7)*17);
+    if(y<142||y>720)continue;
+    ctx.save();ctx.globalAlpha=.8*fade;
+    ctx.translate(x,y);ctx.rotate(t*(.7+(i%4)*.15)+i);
+    ctx.fillStyle=colors[i%colors.length];ctx.fillRect(-3,-5,6,10);
+    ctx.restore();
+  }
+  // Soft golden sparkles at the Bakery, behind the completion panel.
+  for(let i=0;i<5;i++){
+    const a=i*TAU/5;
+    const x=1158+Math.cos(a)*105;
+    const y=470+Math.sin(a)*97;
+    ctx.globalAlpha=.65*fade;
+    ellipse(x,y,3.5,3.5,'#f6c755');
+  }
+  ctx.restore();
+}
+function chapter2MazeResultPanel(t){
+  const progress=clamp((t-0.60)/0.62,0,1);
+  const ease=progress*progress*(3-2*progress);
+  ctx.save();ctx.globalAlpha=ease;
+  ctx.translate(640,359);
+  ctx.scale(0.95+0.05*ease,0.95+0.05*ease);
+  ctx.translate(-640,-359+(1-ease)*14);
+  overlay('You made it home!',
+    'Let’s bake a beautiful honey cake.',
+    'MAKE THE CAKE');
+  ctx.restore();
+}
+
+// LOOOOK_CH2_FLIGHT_POLISH_V1 — visual direction for the Flight chapter only.
+let flightFacing=1;
+const chapter2PanelDuration=0.7;
 let flightStep=0,bee={x:170,y:460};
 let mazeFails=0,mazeCheckpoint=0;
+let mazeFacing=1; // Chapter 2 Maze bee follows actual horizontal travel direction.
 let cream=0,honeyTime=0,honeyDistance=0;
 let honeyTiles=new Set(),honeyPath=[];
 let chosen=null,placed=[false,false,false];
@@ -55,11 +98,16 @@ const flowerPos=[
 const cp=[
   [310,455],[515,344],[760,450],[1016,336]
 ];
+// LOOOOK_CH2_MAZE_V1 — one continuous, more intricate trail inspired by
+// the approved wireframe; every checkpoint corresponds to a real corner.
+// Keep corridor width and mouse/gaze navigation consistent with this route.
 const mazePath=[
-  {x:166,y:370},{x:365,y:370},
-  {x:365,y:530},{x:610,y:530},
-  {x:610,y:306},{x:890,y:306},
-  {x:890,y:460},{x:1115,y:460}
+  {x:142,y:430}, {x:255,y:430}, {x:255,y:268},
+  {x:528,y:268}, {x:528,y:365}, {x:400,y:365},
+  {x:400,y:548}, {x:704,y:548}, {x:704,y:471},
+  {x:618,y:471}, {x:618,y:339}, {x:829,y:339},
+  {x:829,y:240}, {x:1008,y:240}, {x:1008,y:441},
+  {x:922,y:441}, {x:922,y:561}, {x:1078,y:561}
 ];
 const cake={x:640,y:415,rx:255,ry:155};
 const decorPos=[[450,566],[650,568],[856,568]];
@@ -200,10 +248,11 @@ function transition(s){
   resetHold();
   clearMenuHeat();
   if(s==='flower'){collectPhase='idle';collectClock=0;pendingFlower=-1;carrying=false;beeRestPos={...beeIdlePos};beeLegStart={...beeIdlePos};beeFacing=-1;beePreviousPos=null;}
-  if(s==='flight')bee={x:165,y:478};
+  if(s==='flight'){bee={x:165,y:478};flightFacing=1;}
   if(s==='maze'){
-    bee={x:166,y:370};
+    bee={...mazePath[0]};
     mazeCheckpoint=0;
+    mazeFacing=1;
   }
   if(s==='result')toast('You made a honey cake!');
 }
@@ -212,11 +261,11 @@ function restart(){
   bottle=0;visibleBottle=0;collectedFlowers.clear();
   collectPhase='idle';collectClock=0;pendingFlower=-1;
   beeRestPos={...beeIdlePos};beeLegStart={...beeIdlePos};beeFacing=-1;beePreviousPos=null;
-  flightStep=0;cream=0;
+  flightStep=0;flightFacing=1;cream=0;
   honeyTime=0;honeyDistance=0;
   honeyTiles.clear();honeyPath=[];
   chosen=null;placed=[false,false,false];
-  mazeFails=0;gazeBreaks=0;completedTimes={};
+  mazeFails=0;mazeFacing=1;gazeBreaks=0;completedTimes={};
   totalStart=performance.now();
   transition('home');
 }
@@ -246,7 +295,7 @@ function chapter1GardenAir() {
 }
 
 function sky(){
-  if ((state === 'flower' || state === 'flowerDone') && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
+  if ((['flower','flowerDone','flight','flightDone','maze','mazeDone'].includes(state)) && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
     ctx.drawImage(chapter1GardenBackground, 0, 0, W, H);
     chapter1GardenAir();
     return;
@@ -265,7 +314,7 @@ function sky(){
   ellipse(1067,93,48,48,'#ffe6a3');
 }
 function grass(){
-  if ((state === 'flower' || state === 'flowerDone') && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
+  if ((['flower','flowerDone','flight','flightDone','maze','mazeDone'].includes(state)) && chapter1GardenBackground.complete && chapter1GardenBackground.naturalWidth) {
     return; // Garden image already includes rolling grass.
   }
   ctx.fillStyle='#c1dca2';
@@ -620,6 +669,9 @@ function update(dt){
         let speed=Math.min(210*dt,dd);
         bee.x+=vx/dd*speed;
         bee.y+=vy/dd*speed;
+        // The artwork faces left by default; positive X faces right.
+        // Keep the last facing during pauses to avoid jitter.
+        if(Math.abs(vx)>3)flightFacing=vx>0?1:-1;
       }
     }
     if(p&&d(bee,{x:p[0],y:p[1]})<43){
@@ -629,44 +681,45 @@ function update(dt){
     }
 
   }else if(state==='maze'){
-    if(mouse.inside){
-      const goal=mazePath[mazeCheckpoint+1];
-      if(inputMode==='gaze'&&goal&&d(mouse,goal)<240){
+    // Eye tracking follows the next corner when it is looked at. Mouse mode
+    // still requires staying inside the path corridor, as in the original.
+    const goal=mazePath[mazeCheckpoint+1];
+    if(goal&&mouse.inside){
+      const beforeX=bee.x;
+      if(inputMode==='gaze' && d(mouse,goal)<220){
         const vx=goal.x-bee.x,vy=goal.y-bee.y;
-        const dd=Math.hypot(vx,vy);
-        if(dd>0){
-          const speed=Math.min(145*dt,dd);
-          bee.x+=vx/dd*speed;
-          bee.y+=vy/dd*speed;
+        const distance=Math.hypot(vx,vy);
+        if(distance>0){
+          const step=Math.min(138*dt,distance);
+          bee.x+=vx/distance*step;
+          bee.y+=vy/distance*step;
         }
       }else if(inputMode==='mouse'){
-        let vx=mouse.x-bee.x,vy=mouse.y-bee.y;
-        let dd=Math.hypot(vx,vy);
-        if(dd>8){
-          let speed=Math.min(138*dt,dd);
-          let next={
-            x:bee.x+vx/dd*speed,
-            y:bee.y+vy/dd*speed
-          };
-          let seg=mazePath[mazeCheckpoint];
-          let end=mazePath[mazeCheckpoint+1];
-          if(end){
-            const dist=pointSegmentDistance(next,seg,end);
-            if(dist>42){
-              mazeFails++;
-              bee.x=seg.x;
-              bee.y=seg.y;
-              toast('Oops! Follow the path.');
-            }else{
-              bee.x=next.x;
-              bee.y=next.y;
-            }
+        const vx=mouse.x-bee.x,vy=mouse.y-bee.y;
+        const distance=Math.hypot(vx,vy);
+        if(distance>8){
+          const step=Math.min(136*dt,distance);
+          const next={x:bee.x+vx/distance*step,y:bee.y+vy/distance*step};
+          const here=mazePath[mazeCheckpoint];
+          // Accept movement on the current corridor or into the next corner.
+          const wallDistance=pointSegmentDistance(next,here,goal);
+          if(wallDistance>46){
+            mazeFails++;
+            bee.x=here.x;
+            bee.y=here.y;
+            toast('Oops! Follow the path.');
+          }else{
+            bee.x=next.x;
+            bee.y=next.y;
           }
         }
       }
+      if(Math.abs(bee.x-beforeX)>0.12){
+        mazeFacing=bee.x>beforeX?1:-1;
+      }
     }
-    let goal=mazePath[mazeCheckpoint+1];
     if(goal&&d(bee,goal)<32){
+      bee={...goal};
       mazeCheckpoint++;
       toast('Great turn!');
       if(mazeCheckpoint>=mazePath.length-1)
@@ -840,82 +893,34 @@ function draw(){
     }
 
   }else if(state==='flight'){
-    header(
-      'CHAPTER 2 · BEE FLIGHT',
-      'Guide the bee through the glowing checkpoints',
-      `${flightStep}/4`
-    );
-    ctx.beginPath();
-    ctx.moveTo(170,478);
-    for(let p of cp)ctx.lineTo(...p);
-    ctx.strokeStyle='#ffffffd9';
-    ctx.lineWidth=82;
-    ctx.lineCap='round';
-    ctx.lineJoin='round';
-    ctx.stroke();
-    ctx.strokeStyle='#a6cbb6';
-    ctx.lineWidth=4;
-    ctx.setLineDash([12,15]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    cp.forEach((p,i)=>{
-      ellipse(...p,34,34,
-        i<flightStep?'#9bd4a6':
-        i===flightStep?'#f2bdcb':'#fffce5',
-        '#ffffff',4);
-      txt(String(i+1),p[0],p[1],21,C.ink);
-    });
-    beeDraw(bee.x,bee.y,1.2);
+    drawChapter2FlightTrail();
+    header('CHAPTER 2 · BEE FLIGHT',
+      'Guide the bee through the glowing checkpoints',`${flightStep}/4`);
     txt(inputMode==='gaze'
       ? 'Look toward the next numbered checkpoint'
       : 'Move the pointer ahead of the bee to steer',
       640,626,20,C.dim);
 
   }else if(state==='flightDone'){
-    chapterDone(
-      'Beautiful flying!',
-      'Now follow the winding trail to the bakery.',
-      'ENTER MAZE'
-    );
+    // Keep the completed flight scene visible behind the result panel.
+    drawChapter2FlightTrail();
+    header('LOOOOK','Your adventure continues','★');
+    chapter2FlightResultPanel(time);
 
   }else if(state==='maze'){
-    header(
-      'CHAPTER 2 · BEE MAZE',
+    drawChapter2Maze();
+    header('CHAPTER 2 · BEE MAZE',
       'Stay on the trail · avoid the garden walls',
-      `${mazeCheckpoint}/${mazePath.length-1}`
-    );
-    ctx.beginPath();
-    ctx.moveTo(mazePath[0].x,mazePath[0].y);
-    for(let p of mazePath.slice(1))
-      ctx.lineTo(p.x,p.y);
-    ctx.lineCap='round';
-    ctx.lineJoin='round';
-    ctx.strokeStyle='#719879';
-    ctx.lineWidth=117;
-    ctx.stroke();
-    ctx.strokeStyle='#fff7d9';
-    ctx.lineWidth=99;
-    ctx.stroke();
-    ctx.strokeStyle='#e7d4ac';
-    ctx.lineWidth=4;
-    ctx.setLineDash([12,12]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    for(let i=1;i<mazePath.length;i++){
-      let p=mazePath[i];
-      ellipse(p.x,p.y,13,13,
-        i<=mazeCheckpoint?'#81c6a1':'#f6bf70');
-    }
-    beeDraw(bee.x,bee.y,.88);
-    round(1030,392,165,110,25,'#f4cfa8','#c29576');
-    txt('BAKERY',1112,439,21,'#8d566d');
+      `${mazeCheckpoint}/${mazePath.length-1}`);
+
 
   }else if(state==='mazeDone'){
-    chapterDone(
-      'You made it home!',
-      'Let’s bake a beautiful honey cake.',
-      'MAKE THE CAKE'
-    );
+    // Retain the actual maze + Bakery as the celebration backdrop.
+    drawChapter2Maze();
+    header('CHAPTER 2 · BEE MAZE',
+      'You made it home!',`${mazePath.length-1}/${mazePath.length-1}`);
+    chapter2MazeConfetti(time);
+    if(time>=0.60)chapter2MazeResultPanel(time);
 
   }else if([
     'cream','creamDone','honey',
@@ -1075,6 +1080,125 @@ function draw(){
 }
 
 // Completion effects use only Canvas shapes; no additional image assets needed.
+// LOOOOK_CH2_MAZE_V1: live Canvas maze + separate Bakery SVG.
+const bakeryHouse=new Image();
+bakeryHouse.src='./assets/objects/bakery-house.svg?v=smoke-fix-31';
+// LOOOOK_CH2_BAKERY_SMOKE_V3_1: more visible, independently animated chimney steam.
+// Smoke is placed at the house chimney mouth in native SVG coordinates.
+function drawBakerySmoke(){
+  const houseX=1041, houseY=367, houseW=207, houseH=209;
+  const mouthX=houseX+207*(houseW/260);
+  const mouthY=houseY+43*(houseH/260);
+  ctx.save();
+  for(let i=0;i<4;i++){
+    // Each puff takes about 3 seconds to rise; new puffs start every 0.75 s.
+    const progress=((time/3)+i/4)%1;
+    const fadeIn=clamp(progress*9,0,1);
+    const fadeOut=clamp((1-progress)*3.2,0,1);
+    const opacity=Math.min(fadeIn,fadeOut)*0.85;
+    const x=mouthX+Math.sin(time*1.15+i*1.9)*6 + 19*progress;
+    const y=mouthY-94*progress;
+    const r=7+10*progress;
+    ctx.globalAlpha=opacity;
+    ellipse(x-r*.42,y,r*.80,r*.68,'#fffdf7','#bca79e',1.1);
+    ellipse(x+r*.32,y-r*.34,r*.77,r*.83,'#fffdf7','#bca79e',1.1);
+    ellipse(x+r*.68,y+r*.12,r*.65,r*.56,'#fffdf7','#bca79e',1.1);
+  }
+  ctx.restore();
+}
+
+function mazeBush(x,y,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ellipse(-23,3,30,18,'#a8d09b');
+  ellipse(1,-9,34,25,'#b7dba5');
+  ellipse(28,4,29,19,'#99c68d');
+  ellipse(5,9,45,13,'#a8d09b');
+  ctx.restore();
+}
+function mazeStone(x,y,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ellipse(-19,7,25,14,'#c6c5c2','#a4aaa6',2);
+  ellipse(19,3,32,20,'#d1cfcd','#a4aaa6',2);
+  ellipse(12,-2,14,5,'#e6e3df');
+  ctx.restore();
+}
+function drawChapter2Maze(){
+  // The same approved low-saturation garden is already drawn by sky().
+  // All trail and navigation share mazePath, so the displayed maze is playable.
+  // Removed floating stones and bushes; approved garden background provides decoration.
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(mazePath[0].x,mazePath[0].y);
+  for(const p of mazePath.slice(1))ctx.lineTo(p.x,p.y);
+  ctx.strokeStyle='#759d7b';ctx.lineWidth=91;ctx.stroke();
+  ctx.strokeStyle='#fff6d9';ctx.lineWidth=79;ctx.stroke();
+  ctx.strokeStyle='#e5d2aa';ctx.lineWidth=3.5;
+  ctx.setLineDash([12,14]);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+  // Subtle corner guidance, not a dense row of numbered buttons.
+  mazePath.slice(1).forEach((p,i)=>{
+    const reached=i<mazeCheckpoint;
+    const next=i===mazeCheckpoint;
+    ellipse(p.x,p.y,next?10:6,next?10:6,
+      reached?'#9acfa5':next?'#efb96a':'#edddaf');
+    if(next){
+      ctx.save();ctx.globalAlpha=.22+.09*Math.sin(time*3);
+      ellipse(p.x,p.y,17,17,'#f7ce75');ctx.restore();
+    }
+  });
+  // Bakery occupies the right-hand destination; only its image is decorative.
+  if(bakeryHouse.complete&&bakeryHouse.naturalWidth){
+    ctx.drawImage(bakeryHouse,1041,367,207,209);
+  }else{
+    round(1050,415,179,133,24,'#fff1d9','#ce9d8c');
+    txt('BAKERY',1138,478,22,C.deep);
+  }
+  drawBakerySmoke();
+  beeDraw(bee.x,bee.y,.88,mazeFacing);
+}
+
+// LOOOOK_CH2_FLIGHT_POLISH_V1
+// Reuses the real flight trail on both the gameplay and the result screen.
+function drawChapter2FlightTrail(){
+  ctx.beginPath();
+  ctx.moveTo(170,478);
+  for(const p of cp)ctx.lineTo(...p);
+  ctx.strokeStyle='#ffffffd9';
+  ctx.lineWidth=82;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.stroke();
+  ctx.strokeStyle='#a6cbb6';
+  ctx.lineWidth=4;
+  ctx.setLineDash([12,15]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  cp.forEach((p,i)=>{
+    ellipse(...p,34,34,
+      i<flightStep?'#9bd4a6':
+      i===flightStep?'#f2bdcb':'#fffce5',
+      '#ffffff',4);
+    txt(String(i+1),p[0],p[1],21,C.ink);
+  });
+  beeDraw(bee.x,bee.y,1.2,flightFacing);
+}
+function chapter2FlightResultPanel(t){
+  const p=clamp(t/chapter2PanelDuration,0,1);
+  const ease=1-Math.pow(1-p,3);
+  // Soft fade + gentle pop, while the button keeps its original hitbox.
+  ctx.save();
+  ctx.globalAlpha=ease;
+  ctx.translate(640,359);
+  const scale=0.94+0.06*ease;
+  ctx.scale(scale,scale);
+  ctx.translate(-640,-359+(1-ease)*14);
+  overlay('Beautiful flying!',
+    'Now follow the winding trail to the bakery.',
+    'ENTER MAZE');
+  ctx.restore();
+}
+
 function chapter1Confetti(t){
   const colors=['#f1a6bd','#f5c95c','#a5cfb5','#b6a9e0','#a6cfe4'];
   ctx.save();
@@ -1152,9 +1276,9 @@ function click(){
   }else if(state==='flowerDone'&&time>=chapter1CelebrateDelay&&hit(452,409,376,69)){
     flightStep=0;
     transition('flight');
-  }else if(state==='flightDone'&&hit(452,409,376,69)){
+  }else if(state==='flightDone'&&time>=chapter2PanelDuration&&hit(452,409,376,69)){
     transition('maze');
-  }else if(state==='mazeDone'&&hit(452,409,376,69)){
+  }else if(state==='mazeDone'&&time>=chapter2MazePanelDelay&&hit(452,409,376,69)){
     cream=0;
     transition('cream');
   }else if(state==='creamDone'&&hit(452,409,376,69)){
@@ -1213,12 +1337,12 @@ function menuActions(){
     flowerDone:time>=chapter1CelebrateDelay ? [
       ['next',452,409,376,69]
     ] : [],
-    flightDone:[
+    flightDone:time>=chapter2PanelDuration ? [
       ['next',452,409,376,69]
-    ],
-    mazeDone:[
+    ] : [],
+    mazeDone:time>=chapter2MazePanelDelay ? [
       ['next',452,409,376,69]
-    ],
+    ] : [],
     creamDone:[
       ['next',452,409,376,69]
     ],
