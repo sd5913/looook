@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" aria-label="LOOOOK garden and bakery backdrop">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a6ddfb"/><stop offset=".7" stop-color="#d7f3f2"/><stop offset="1" stop-color="#fff8d8"/></linearGradient>
+ <linearGradient id="path" x2="0" y2="1"><stop stop-color="#ffefc5"/><stop offset="1" stop-color="#ffdab4"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#c3df8c"/><stop offset="1" stop-color="#b7d67b"/></linearGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<circle cx="1110" cy="107" r="50" fill="#fff0a7" opacity=".97"/>
+<path d="M0 460 Q120 405 245 448 T515 456 Q650 402 775 459 T1040 440 Q1175 405 1280 466 V720 H0Z" fill="#cde4a4"/>
+<path d="M0 519 Q240 459 407 512 T734 497 Q1020 463 1280 503 V720 H0Z" fill="url(#hill)"/>
+<path d="M440 720 Q488 636 681 611 T980 524 Q1100 518 1210 523 Q1128 559 1027 607 T1131 720Z" fill="url(#path)" opacity=".96"/>
+<g opacity=".38" fill="#fff5d9">
+<ellipse cx="362" cy="670" rx="6" ry="2"/>
+<ellipse cx="1132" cy="650" rx="8" ry="2"/>
+<ellipse cx="1050" cy="561" rx="8" ry="2"/>
+<ellipse cx="465" cy="687" rx="8" ry="2"/>
+<ellipse cx="1078" cy="585" rx="8" ry="2"/>
+<ellipse cx="1108" cy="558" rx="16" ry="4"/>
+<ellipse cx="412" cy="584" rx="8" ry="2"/>
+<ellipse cx="898" cy="664" rx="14" ry="3"/>
+<ellipse cx="772" cy="602" rx="14" ry="3"/>
+<ellipse cx="445" cy="580" rx="6" ry="2"/>
+<ellipse cx="1138" cy="653" rx="10" ry="2"/>
+<ellipse cx="553" cy="602" rx="10" ry="2"/>
+<ellipse cx="751" cy="643" rx="14" ry="3"/>
+<ellipse cx="602" cy="603" rx="16" ry="4"/>
+<ellipse cx="572" cy="656" rx="14" ry="3"/>
+<ellipse cx="1028" cy="690" rx="6" ry="2"/>
+<ellipse cx="402" cy="596" rx="10" ry="2"/>
+<ellipse cx="487" cy="602" rx="8" ry="2"/>
+<ellipse cx="1206" cy="646" rx="6" ry="2"/>
+<ellipse cx="438" cy="685" rx="18" ry="4"/>
+<ellipse cx="799" cy="716" rx="18" ry="4"/>
+<ellipse cx="573" cy="603" rx="18" ry="4"/>
+<ellipse cx="792" cy="644" rx="8" ry="2"/>
+<ellipse cx="688" cy="714" rx="18" ry="4"/>
+<ellipse cx="574" cy="673" rx="6" ry="2"/>
+<ellipse cx="619" cy="636" rx="10" ry="2"/>
+<ellipse cx="692" cy="696" rx="12" ry="3"/>
+<ellipse cx="843" cy="715" rx="16" ry="4"/>
+<ellipse cx="1206" cy="630" rx="8" ry="2"/>
+<ellipse cx="1117" cy="574" rx="18" ry="4"/>
+<ellipse cx="1141" cy="628" rx="8" ry="2"/>
+<ellipse cx="923" cy="709" rx="14" ry="3"/>
+<ellipse cx="1208" cy="625" rx="6" ry="2"/>
+<ellipse cx="527" cy="599" rx="6" ry="2"/>
+</g>
+<!-- left ornamental fence -->
+<g stroke="#cf9c69" stroke-width="4" fill="#eec295" stroke-linejoin="round">
+<path d="M-12 545 v-51 q0 -18 15 -18 t15 18 v51Z"/>
+<path d="M49 545 v-51 q0 -18 15 -18 t15 18 v51Z"/>
+<path d="M110 545 v-51 q0 -18 15 -18 t15 18 v51Z"/>
+<path d="M171 545 v-51 q0 -18 15 -18 t15 18 v51Z"/>
+<path d="M232 545 v-51 q0 -18 15 -18 t15 18 v51Z"/>
+<path d="M-20 533 H260 M-20 566 H260" fill="none" stroke-width="12"/></g>
+<!-- left tree trunk and crown -->
+<path d="M-5 391 Q68 296 57 190 L15 -6 H134 Q118 190 125 275 Q127 355 69 430Z" fill="#c7956c"/>
+<path d="M90 238 Q170 143 225 121" fill="none" stroke="#c7956c" stroke-width="38" stroke-linecap="round"/>
+<g stroke="#95bd67" stroke-width="3">
+<circle cx="-5" cy="7" r="88" fill="#9ecb75"/>
+<circle cx="82" cy="-4" r="104" fill="#acd77b"/>
+<circle cx="177" cy="-14" r="95" fill="#b7dc83"/>
+<circle cx="267" cy="7" r="97" fill="#a5d174"/>
+<circle cx="325" cy="24" r="91" fill="#b7d77f"/>
+<circle cx="32" cy="79" r="89" fill="#a7cf70"/>
+<circle cx="145" cy="83" r="94" fill="#b9da83"/>
+<circle cx="234" cy="93" r="81" fill="#a2ca70"/>
+</g>
+<!-- right shrubs near bakery -->
+<g fill="#aad27f">
+<ellipse cx="1009" cy="452" rx="99" ry="47"/>
+<ellipse cx="1104" cy="464" rx="72" ry="33"/>
+<ellipse cx="1248" cy="452" rx="100" ry="53"/>
+<ellipse cx="1175" cy="473" rx="82" ry="43"/>
+<ellipse cx="56" cy="484" rx="70" ry="34"/>
+<ellipse cx="146" cy="481" rx="60" ry="30"/>
+<ellipse cx="258" cy="485" rx="95" ry="42"/>
+</g>
+<!-- foreground shrub branches -->
+<g fill="#8dc371" opacity=".85">
+<ellipse cx="8" cy="710" rx="95.19999999999999" ry="56.0"/>
+<ellipse cx="135" cy="712" rx="74.80000000000001" ry="44.0"/>
+<ellipse cx="1046" cy="716" rx="81.6" ry="48.0"/>
+<ellipse cx="1198" cy="718" rx="98.6" ry="58.0"/>
+<ellipse cx="1272" cy="697" rx="74.80000000000001" ry="44.0"/>
+</g>
+<!-- ornamental small stars -->
+<g fill="#fff6c5" opacity=".75"><circle cx="349" cy="533" r="4"/><circle cx="946" cy="522" r="4"/><circle cx="1183" cy="600" r="4"/></g>
+</svg>

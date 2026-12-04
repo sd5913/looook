@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="410" viewBox="0 0 640 410" role="img" aria-label="Original flat cake base">
+<!-- LOOOOK_CH3_FLAT_CAKE_BASE_V2. Geometric match to original Canvas cakeDraw. -->
+<ellipse cx="320" cy="236" rx="280" ry="165" fill="#b07e84" fill-opacity=".4"/>
+<ellipse cx="320" cy="209" rx="265" ry="154" fill="#efbe91" stroke="#c28c68" stroke-width="4"/>
+<ellipse cx="320" cy="165" rx="255" ry="155" fill="#fff1d3" stroke="#d1a788" stroke-width="7"/>
+<ellipse cx="320" cy="155" rx="236" ry="138" fill="#fffefa" stroke="#f0d9cb" stroke-width="3"/>
+</svg>

@@ -266,7 +266,7 @@ function round(x,y,w,h,r,fill,stroke){
 }
 function txt(t,x,y,size=24,color=C.ink,align='center',weight=600){
   ctx.fillStyle=color;
-  ctx.font=`${weight} ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;
+  ctx.font=`${weight} ${size}px "Arial Rounded MT Bold","Nunito","Trebuchet MS",ui-rounded,system-ui,sans-serif`;
   ctx.textAlign=align;
   ctx.textBaseline='middle';
   ctx.fillText(t,x,y);
