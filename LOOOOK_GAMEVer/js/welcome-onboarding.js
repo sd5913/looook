@@ -338,6 +338,61 @@
 @keyframes v10-glint{0%,18%,100%{opacity:0;transform:scale(.5) rotate(-10deg)}38%{opacity:1;transform:scale(1.2) rotate(10deg)}58%{opacity:0;transform:scale(.65) rotate(15deg)}}
 @media(prefers-reduced-motion:reduce){#looook-onboard .v10-effects{display:none}}
 
+
+  /* v30 HOME HOTSPOT FEEDBACK: no displaced outline */
+  /* Buttons are hotspots over the approved illustrated image, not drawn buttons.
+     Never draw a rounded frame on their hit rectangles: it won't match artwork. */
+  #looook-onboard .ob-home .ob-hotspot,
+  #looook-onboard .ob-home .ob-hotspot:hover,
+  #looook-onboard .ob-home .ob-hotspot:focus,
+  #looook-onboard .ob-home .ob-hotspot:focus-visible,
+  #looook-onboard .ob-home .ob-hotspot:active {
+    background:transparent!important;
+    border:0!important;
+    outline:0!important;
+    outline-offset:0!important;
+    box-shadow:none!important;
+    filter:none!important;
+    transform:none!important;
+    transition:none!important;
+    overflow:visible!important;
+  }
+  /* Remove the previously animated glowing frame and sweep on the eyes hotspot. */
+  #looook-onboard .ob-home .ob-hotspot::before {content:none!important;display:none!important;}
+  #looook-onboard .ob-home .ob-hotspot::after {
+    content:'✦'!important;
+    display:block!important;
+    position:absolute!important;
+    top:-17%!important;
+    right:6%!important;
+    left:auto!important;
+    bottom:auto!important;
+    width:auto!important;height:auto!important;
+    padding:0!important;margin:0!important;
+    border:0!important;background:none!important;
+    color:#fff7bf!important;
+    font:900 clamp(18px,2.4vw,34px)/1 system-ui,sans-serif!important;
+    text-shadow:0 0 5px #fff,0 0 13px #ffb966,0 0 20px #f59bbf!important;
+    pointer-events:none!important;
+    opacity:0!important;
+    transform:scale(.55) rotate(-20deg)!important;
+    animation:none!important;
+    transition:opacity .16s ease,transform .16s ease!important;
+  }
+  #looook-onboard .ob-home .ob-hotspot:hover::after,
+  #looook-onboard .ob-home .ob-hotspot:focus-visible::after,
+  #looook-onboard .ob-home .ob-hotspot:active::after {
+    opacity:1!important;
+    transform:scale(1) rotate(5deg)!important;
+  }
+  #looook-onboard .ob-home .ob-hotspot:active::after {
+    transform:scale(1.3) rotate(20deg)!important;
+  }
+  /* Align click targets to the approved 16:9 illustration. No page geometry changes. */
+  #looook-onboard .ob-home #ob-eyes {left:23.1%;top:65.0%;width:27.8%;height:14.7%;}
+  #looook-onboard .ob-home #ob-mouse {left:51.5%;top:65.0%;width:28.0%;height:14.7%;}
+  #looook-onboard .ob-home #ob-how {left:38.7%;top:81.4%;width:22.5%;height:11.0%;}
+
   `;
   document.head.appendChild(style);
   const prepStyles = document.createElement('link');

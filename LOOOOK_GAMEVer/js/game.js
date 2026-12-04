@@ -1,3 +1,5 @@
+// LOOOOK_GAZE_RANGE_V27: gaze hitbox tolerance only. Mouse rules are unchanged.
+const LOOOOK_GAZE_RANGE_V27=1.35;
 
 'use strict';
 
@@ -369,7 +371,9 @@ function restart(){
   chosen=null;decorations=[];lastGazeDecorPoint=null;
   mazeFails=0;mazeFacing=1;gazeBreaks=0;completedTimes={};
   totalStart=performance.now();
-  transition('home');
+  // Return to the illustrated welcome screen; do not show the legacy canvas menu.
+  // Reload also resets the prior session cleanly so the player can choose a mode again.
+  window.location.reload();
 }
 
 // LOOOOK_CH3_BAKERY_KITCHEN_V1: a separate illustrated kitchen, only in Chapter 3.
@@ -782,8 +786,8 @@ function update(dt){
     if(collectPhase==='idle'){
       const index=flowerPos.findIndex((p,i)=>
         !collectedFlowers.has(i)&&inEllipse(p[0],p[1],
-          inputMode==='gaze'?86:52,
-          inputMode==='gaze'?80:58)
+          inputMode==='gaze'?Math.round(86*LOOOOK_GAZE_RANGE_V27):52,
+          inputMode==='gaze'?Math.round(80*LOOOOK_GAZE_RANGE_V27):58)
       );
       if(dwell('flower-'+index,index>=0,dt,5)){
         pendingFlower=index;
@@ -826,7 +830,7 @@ function update(dt){
     let p=cp[flightStep];
     if(p&&mouse.inside){
       let aim=inputMode==='gaze'&&
-        Math.hypot(mouse.x-p[0],mouse.y-p[1])<195
+        Math.hypot(mouse.x-p[0],mouse.y-p[1])<(195*LOOOOK_GAZE_RANGE_V27)
         ? {x:p[0],y:p[1]} : mouse;
       let vx=aim.x-bee.x,vy=aim.y-bee.y;
       let dd=Math.hypot(vx,vy);
@@ -851,7 +855,7 @@ function update(dt){
     const goal=mazePath[mazeCheckpoint+1];
     if(goal&&mouse.inside){
       const beforeX=bee.x;
-      if(inputMode==='gaze' && d(mouse,goal)<220){
+      if(inputMode==='gaze' && d(mouse,goal)<(220*LOOOOK_GAZE_RANGE_V27)){
         const vx=goal.x-bee.x,vy=goal.y-bee.y;
         const distance=Math.hypot(vx,vy);
         if(distance>0){
@@ -903,7 +907,7 @@ function update(dt){
     const py=cake.y+Math.sin(a)*113;
     const valid=mouse.inside&&(
       inputMode==='gaze'
-        ? Math.hypot(mouse.x-px,mouse.y-py)<79
+        ? Math.hypot(mouse.x-px,mouse.y-py)<(79*LOOOOK_GAZE_RANGE_V27)
         : norm>.70&&norm<1.26&&sector===cream
     );
     if(dwell('cream-'+cream,valid,dt,
@@ -1657,8 +1661,8 @@ const MENU_HEAT_REQUIRED=1.20;
 const MENU_DECAY_PER_SECOND=0.33;
 
 // Extra recognition area outside visible buttons.
-const MENU_MARGIN_X=72;
-const MENU_MARGIN_Y=60;
+const MENU_MARGIN_X=72*LOOOOK_GAZE_RANGE_V27;
+const MENU_MARGIN_Y=60*LOOOOK_GAZE_RANGE_V27;
 
 let menuHeat=Object.create(null);
 let menuActiveKey=null;
