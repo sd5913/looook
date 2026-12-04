@@ -23,6 +23,10 @@ const collectedFlowers=new Set();
 let collectPhase='idle', collectClock=0;
 // LOOOOK_CH1_CELEBRATION_V6: short confetti flourish, then gaze-selectable overlay.
 const chapter1CelebrateDelay=1.25;
+// LOOOOK_CH3_CREAM_CELEBRATION_V1: show confetti before the next-step button.
+const creamCelebrateDelay=1.25;
+// LOOOOK_CH3_HONEY_CELEBRATION_V1: preserve zoomed cake, celebrate, then DECORATE.
+const honeyCelebrateDelay=1.25;
 let visibleBottle=0, pendingFlower=-1;
 // LOOOOK_CH1_POLISH_V4: keep the bee near the jar after each delivery.
 const collectDurations={toFlower:.75,collect:.42,toJar:.85,pour:.58};
@@ -86,7 +90,16 @@ let mazeFails=0,mazeCheckpoint=0;
 let mazeFacing=1; // Chapter 2 Maze bee follows actual horizontal travel direction.
 let cream=0,honeyTime=0,honeyDistance=0;
 let honeyTiles=new Set(),honeyPath=[];
-let chosen=null,placed=[false,false,false];
+// LOOOOK_CH3_DWELL_RESTORE_V2: deliberate dwell selection and placement in BOTH input modes.
+// Each item records its type and placement, so repeats are allowed.
+let chosen=null,decorations=[];
+let lastGazeDecorPoint=null;
+const decorButtons=[{x:373,y:660},{x:510,y:660},{x:647,y:660}];
+const decorFinish={x:880,y:635,w:295,h:57};
+const decorMax=60;
+const decorSelectSeconds=1.15;
+const decorPlaceSeconds=1.45;
+const honeyRequiredSeconds=mode=>(mode==='gaze'?12:20);
 let hold={key:null,t:0},message='',messageTime=0;
 let totalStart=performance.now(),gazeBreaks=0;
 let completedTimes={},particles=[];
@@ -110,8 +123,96 @@ const mazePath=[
   {x:922,y:441}, {x:922,y:561}, {x:1078,y:561}
 ];
 const cake={x:640,y:415,rx:255,ry:155};
-const decorPos=[[450,566],[650,568],[856,568]];
-const decorPlace=[[557,390],[720,394],[638,453]];
+// LOOOOK_CH3_HONEY_ZOOM_V1 — smooth enlargement without changing game coordinates.
+// CH3_HONEY_FOCUS_V2: zoom into the cake while the kitchen scene fades away.
+const honeyZoomDuration=1.05;
+const honeyZoomScale=1.80;
+const honeyZoomLift=38;
+function honeyZoomProgress(){
+  return state==='honey'?easeBee(time/honeyZoomDuration):
+    state==='honeyDone'?1:0;
+}
+function honeyViewTransform(){
+  const p=honeyZoomProgress();
+  return {scale:1+(honeyZoomScale-1)*p,lift:honeyZoomLift*p};
+}
+function honeyPointFromScreen(p){
+  const v=honeyViewTransform();
+  return {x:cake.x+(p.x-cake.x)/v.scale,
+    y:cake.y+(p.y+v.lift-cake.y)/v.scale};
+}
+function applyHoneyView(){
+  const v=honeyViewTransform();
+  ctx.translate(0,-v.lift);
+  ctx.translate(cake.x,cake.y);
+  ctx.scale(v.scale,v.scale);
+  ctx.translate(-cake.x,-cake.y);
+}
+function honeyRosetteCenters(){
+  const pts=[];
+  for(let i=0;i<10;i++){
+    const a=-Math.PI/2+(i+.5)*TAU/10;
+    pts.push({x:cake.x+Math.cos(a)*208,y:cake.y+Math.sin(a)*113});
+  }
+  return pts;
+}
+// The frosting center is a generous, continuous drawing target. Its edge stays
+// clear of the ten pink rosettes. The drawing is clipped only at this boundary;
+// no additional white mask is ever painted over honey strokes.
+const honeyPaintRegion={rx:179,ry:94,cy:-10};
+function honeyAllowed(p){
+  const dx=(p.x-cake.x)/honeyPaintRegion.rx;
+  const dy=(p.y-(cake.y+honeyPaintRegion.cy))/honeyPaintRegion.ry;
+  return dx*dx+dy*dy<=0.97*0.97;
+}
+function drawHoneyProtected(){
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cake.x,cake.y+honeyPaintRegion.cy,
+    honeyPaintRegion.rx,honeyPaintRegion.ry,0,0,TAU);
+  ctx.clip();
+  ctx.beginPath();
+  let open=false;
+  for(const p of honeyPath){
+    if(p){
+      if(!open){ctx.moveTo(p.x,p.y);open=true;}
+      else ctx.lineTo(p.x,p.y);
+    }else open=false;
+  }
+  // Single warm-gold stroke, without the heavy outlined/tube appearance.
+  ctx.strokeStyle='#f2b640';
+  ctx.lineWidth=16;
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Decoration targets stay on the cake (not over frosting rosettes or outside it).
+function decorationPointAllowed(p){
+  const rx=210,ry=117;
+  const dx=(p.x-cake.x)/rx,dy=(p.y-(cake.y-10))/ry;
+  if(dx*dx+dy*dy>1)return false;
+  for(const r of honeyRosetteCenters()){
+    if(Math.hypot(p.x-r.x,p.y-r.y)<43)return false;
+  }
+  return true;
+}
+function addDecoration(type,p){
+  if(type===null||decorations.length>=decorMax||!decorationPointAllowed(p))return false;
+  // Prevent stacking identical toppings in nearly the same location.
+  if(decorations.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<28))return false;
+  decorations.push({type,x:p.x,y:p.y});
+  toast(`${['Strawberry','Blueberries','Star'][type]} added!`);
+  resetHold();
+  lastGazeDecorPoint={...p};
+  return true;
+}
+function finishDecorating(){
+  if(state!=='decorate'||decorations.length<1)return;
+  chosen=null;
+  transition('result');
+}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -135,7 +236,7 @@ window.LOOOOK_INPUT={
     return {
       flowers,flightStep,mazeCheckpoint,cream,
       honeyTime,honeyTiles:honeyTiles.size,
-      decorations:placed.filter(Boolean).length
+      decorations:decorations.length
     };
   },
   setGaze(x,y,valid=true){
@@ -254,6 +355,7 @@ function transition(s){
     mazeCheckpoint=0;
     mazeFacing=1;
   }
+  if(s==='decorate'){chosen=null;lastGazeDecorPoint=null;}
   if(s==='result')toast('You made a honey cake!');
 }
 function restart(){
@@ -264,10 +366,35 @@ function restart(){
   flightStep=0;flightFacing=1;cream=0;
   honeyTime=0;honeyDistance=0;
   honeyTiles.clear();honeyPath=[];
-  chosen=null;placed=[false,false,false];
+  chosen=null;decorations=[];lastGazeDecorPoint=null;
   mazeFails=0;mazeFacing=1;gazeBreaks=0;completedTimes={};
   totalStart=performance.now();
   transition('home');
+}
+
+// LOOOOK_CH3_BAKERY_KITCHEN_V1: a separate illustrated kitchen, only in Chapter 3.
+const bakeryKitchenImage=new Image();
+bakeryKitchenImage.src='./assets/objects/bakery-kitchen.svg?v=kitchen-v1';
+function isBakingStage(){
+  return ['cream','creamDone','honey','honeyDone','decorate','result'].includes(state);
+}
+function drawBakeryBackground(){
+  if(bakeryKitchenImage.complete && bakeryKitchenImage.naturalWidth){
+    ctx.drawImage(bakeryKitchenImage,0,0,W,H);
+  }else{
+    // Stable, readable fallback while the kitchen SVG loads.
+    ctx.fillStyle='#fbf2e9';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#efceb8';ctx.fillRect(0,374,W,346);
+  }
+  // Gentle repeating sparkle from the cream bowl and honey jar.
+  for(const [x,y,phase] of [[232,488,0],[1037,510,1.9]]){
+    const p=(Math.sin(time*2+phase)+1)/2;
+    ctx.save();ctx.globalAlpha=0.25+0.45*p;
+    ctx.strokeStyle='#fff6c9';ctx.lineWidth=3;
+    const r=5+3*p;
+    ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);
+    ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();ctx.restore();
+  }
 }
 
 // LOOOOK_CH1_GARDEN_BACKGROUND_V1
@@ -555,11 +682,49 @@ function chapter1CollectionDecor(){
               jarBeePoint.y+26+(jarCenter.y-70-jarBeePoint.y-26)*t,10);
   }
 }
+// LOOOOK_CH3_PINK_CREAM_V1: original flat cake base + approved pink piping SVG.
+// LOOOOK_CH3_FLAT_CAKE_SHORT_CREAM_V2: restores the exact original flat cake appearance.
+const flatCakeBaseImage=new Image();
+flatCakeBaseImage.src='./assets/objects/cream-cake-base.svg?v=flat-base-v2';
 function cakeDraw(){
-  ellipse(cake.x,cake.y+71,280,165,'#b07e8466');
-  ellipse(cake.x,cake.y+44,265,154,'#efbe91','#c28c68',4);
-  ellipse(cake.x,cake.y,255,155,'#fff1d3','#d1a788',7);
-  ellipse(cake.x,cake.y-10,236,138,'#fffefa','#f0d9cb',3);
+  if(flatCakeBaseImage.complete&&flatCakeBaseImage.naturalWidth>0){
+    ctx.drawImage(flatCakeBaseImage,cake.x-320,cake.y-165,640,410);
+  }else{
+    // Original Canvas fallback, pixel-for-pixel matching the standalone SVG geometry.
+    ellipse(cake.x,cake.y+71,280,165,'#b07e8466');
+    ellipse(cake.x,cake.y+44,265,154,'#efbe91','#c28c68',4);
+    ellipse(cake.x,cake.y,255,155,'#fff1d3','#d1a788',7);
+    ellipse(cake.x,cake.y-10,236,138,'#fffefa','#f0d9cb',3);
+  }
+}
+const pinkCreamImage=new Image();
+pinkCreamImage.src='./assets/objects/pink-cream-puff.svg?v=short-cream-v2';
+// LOOOOK_CH3_PINK_CREAM_140_V3: render only pink cream at 140% original size.
+const pinkCreamWidth=58*1.4, pinkCreamHeight=39*1.4;
+function creamRosette(x,y,kind='done'){
+  ctx.save();
+  if(kind==='waiting'){
+    ctx.beginPath();
+    ctx.ellipse(x,y,22,14,0,0,TAU);
+    ctx.setLineDash([6,5]);
+    ctx.strokeStyle='#eda9c0';
+    ctx.lineWidth=2.3;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }else if(kind==='active'){
+    // Same asset at gentle opacity marks the next flower-like target.
+    ctx.globalAlpha=0.55+0.12*Math.sin(time*3);
+    if(pinkCreamImage.complete&&pinkCreamImage.naturalWidth>0){
+      ctx.drawImage(pinkCreamImage,x-pinkCreamWidth/2,y-4.5-pinkCreamHeight/2,pinkCreamWidth,pinkCreamHeight);
+    }else{
+      ellipse(x,y,25,17,'#f7c1d5','#e19cbb',2);
+    }
+  }else if(pinkCreamImage.complete&&pinkCreamImage.naturalWidth>0){
+    ctx.drawImage(pinkCreamImage,x-pinkCreamWidth/2,y-4.5-pinkCreamHeight/2,pinkCreamWidth,pinkCreamHeight);
+  }else{
+    ellipse(x,y,25,17,'#f7c1d5','#e19cbb',2);
+  }
+  ctx.restore();
 }
 function decoDraw(i,x,y,s=1){
   ctx.save();
@@ -749,67 +914,162 @@ function update(dt){
     }
 
   }else if(state==='honey'){
-    const valid=inEllipse(cake.x,cake.y-10,213,117);
+    // Ignore drawing input during the initial zoom animation.
+    const ready=time>=honeyZoomDuration;
+    const p=honeyPointFromScreen(mouse);
+    const valid=ready&&mouse.inside&&honeyAllowed(p);
     if(valid){
-      const p={x:mouse.x,y:mouse.y};
-      if(honeyPath.length){
-        let lastp=honeyPath[honeyPath.length-1];
-        if(lastp===null){
-          honeyPath.push(p);
-        }else if(d(lastp,p)>2){
-          honeyDistance+=Math.min(d(lastp,p),50);
-          honeyPath.push(p);
-        }
-      }else{
+      const prev=honeyPath.length?honeyPath[honeyPath.length-1]:null;
+      if(!honeyPath.length||prev===null){
         honeyPath.push(p);
+      }else if(d(prev,p)>2){
+        // If a drag jumps across a cream puff, start a new stroke instead.
+        const steps=Math.max(1,Math.ceil(d(prev,p)/4));
+        let unobstructed=true;
+        for(let k=1;k<=steps;k++){
+          const q={x:prev.x+(p.x-prev.x)*k/steps,y:prev.y+(p.y-prev.y)*k/steps};
+          if(!honeyAllowed(q)){unobstructed=false;break;}
+        }
+        if(!unobstructed)honeyPath.push(null);
+        honeyPath.push(p);
+        if(unobstructed)honeyDistance+=Math.min(d(prev,p),50);
       }
-      honeyTiles.add(
-        `${Math.floor((p.x-425)/20)}:${Math.floor((p.y-295)/20)}`
-      );
-    }else if(
-      honeyPath.length&&
-      honeyPath[honeyPath.length-1]!==null
-    ){
+      honeyTiles.add(`${Math.floor((p.x-425)/20)}:${Math.floor((p.y-295)/20)}`);
+    }else if(honeyPath.length&&honeyPath[honeyPath.length-1]!==null){
       honeyPath.push(null);
     }
-    honeyTime+=dt;
-    if(
-      honeyTime>=(inputMode==='gaze'?12:20)&&
-      honeyTiles.size>=(inputMode==='gaze'?12:60)
-    ){
+    if(ready)honeyTime+=dt;
+    if(honeyTime>=honeyRequiredSeconds(inputMode)&&
+       honeyTiles.size>=(inputMode==='gaze'?12:60)){
       transition('honeyDone');
     }
 
   }else if(state==='decorate'){
-    if(chosen===null){
-      let idx=decorPos.findIndex((p,i)=>
-        !placed[i]&&inEllipse(p[0],p[1],
-          inputMode==='gaze'?66:48,
-          inputMode==='gaze'?57:43)
-      );
-      if(dwell('choose-'+idx,idx>=0,dt,
-        inputMode==='gaze'?1.3:3)){
+    // Both Mouse and Eye Mode use dwell. Hovering/clicking is not instantaneous.
+    const idx=decorButtons.findIndex(b=>mouse.inside&&
+      Math.hypot(mouse.x-b.x,mouse.y-b.y)<45);
+    if(idx>=0){
+      if(dwell('decor-select-'+idx,true,dt,decorSelectSeconds)){
         chosen=idx;
-        toast(
-          ['Strawberry','Blueberries','Star'][idx]+
-          ' selected! Move to cake.'
-        );
+        lastGazeDecorPoint=null;
+        toast(['Strawberry','Blueberries','Star'][idx]+' selected');
       }
-    }else{
-      const valid=inEllipse(cake.x,cake.y-10,210,118);
-      if(dwell('place-'+chosen,valid,dt,
-        inputMode==='gaze'?1.3:3)){
-        placed[chosen]=true;
-        chosen=null;
-        toast('Decoration placed!');
-        if(placed.every(Boolean))transition('result');
+    }else if(chosen!==null&&mouse.inside&&decorationPointAllowed(mouse)){
+      // Require a new location between placements; prevent accidental repeats
+      // when the player keeps looking at the same point.
+      const moved=!lastGazeDecorPoint||
+        Math.hypot(mouse.x-lastGazeDecorPoint.x,mouse.y-lastGazeDecorPoint.y)>45;
+      if(dwell('decor-place',moved,dt,decorPlaceSeconds)){
+        addDecoration(chosen,{x:mouse.x,y:mouse.y});
       }
+    }else if(hold.key&&hold.key.startsWith('decor-')){
+      resetHold();
     }
+
+  }
+}
+
+// LOOOOK_CH3_POLAROID_SHOWCASE_V2 — photo keeps player's own honey and toppings.
+// The cake and its photo use the SAME top-down artwork. No side-view pedestal.
+const showcasePhotoAt=1.50;
+const showcasePanelAt=2.15;
+const showcaseRestart={x:501,y:638,w:278,h:57};
+function showcaseStar(x,y,r,alpha=1){
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
+  ctx.fillStyle='#ffd67c';ctx.strokeStyle='#e8af55';ctx.lineWidth=1.7;
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const a=-Math.PI/2+i*Math.PI/4, rr=i%2?r*.38:r;
+    const xx=Math.cos(a)*rr, yy=Math.sin(a)*rr;
+    if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+  }
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+function drawShowcaseCake(centerX,centerY,scale){
+  // All cake layers share one transform. Player input is preserved, not regenerated.
+  ctx.save();
+  ctx.translate(centerX,centerY);
+  ctx.scale(scale,scale);
+  ctx.translate(-cake.x,-cake.y);
+  cakeDraw();
+  drawHoneyProtected();
+  for(let i=0;i<10;i++){
+    const a=-Math.PI/2+(i+.5)*TAU/10;
+    creamRosette(cake.x+Math.cos(a)*208,cake.y+Math.sin(a)*113,'done');
+  }
+  for(const item of decorations)decoDraw(item.type,item.x,item.y,0.92);
+  ctx.restore();
+}
+function drawFinalShowcase(){
+  // First, present the completed cake from the same slightly top-down angle.
+  const approach=easeBee(clamp(time/.95,0,1));
+  ctx.save();ctx.globalAlpha=.90*approach;
+  ctx.fillStyle='#fff8eb';ctx.fillRect(0,118,W,H-118);ctx.restore();
+  const photoStart=showcasePhotoAt+.17;
+  if(time<photoStart){
+    const floatIn=1-.05*approach;
+    // No extra floor shadow: the cake SVG already supplies its contact shadow.
+    drawShowcaseCake(640,417-26*approach,floatIn);
+    for(let i=0;i<13;i++){
+      const a=i*2.399963,rr=270+(i%3)*22;
+      const sparkle=clamp((time-.55)/.4,0,1);
+      showcaseStar(640+Math.cos(a)*rr,382+Math.sin(a)*rr*.62,
+        i%3===0?10:6,sparkle*.7);
+    }
+  }
+  // One short camera flash creates the transition from live scene to photo.
+  const flash=Math.max(0,1-Math.abs(time-showcasePhotoAt)/.20);
+  if(flash>0){
+    ctx.save();ctx.globalAlpha=flash*.9;ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,118,W,H-118);ctx.restore();
+  }
+  if(time>=photoStart){
+    const appear=easeBee(clamp((time-photoStart)/.55,0,1));
+    ctx.save();ctx.globalAlpha=appear;
+    // A small, tasteful angle and drop give it the feel of a printed Polaroid.
+    ctx.translate(640,393+(1-appear)*36);
+    ctx.rotate((-0.055+0.073*appear));
+    const sc=.90+.10*appear;ctx.scale(sc,sc);ctx.translate(-640,-393);
+    // Drop shadow is behind the whole card; all perspective remains flat.
+    round(348,165,584,463,22,'#8c66702a');
+    round(342,154,584,463,21,'#fffefa','#e8dcd2');
+    // Photo image area: softly lit pastry-photo backdrop.
+    round(361,173,546,353,12,'#f9eee0');
+    ctx.save();
+    ctx.beginPath();ctx.roundRect(361,173,546,353,12);ctx.clip();
+    const grad=ctx.createLinearGradient(0,173,0,526);
+    grad.addColorStop(0,'#fffaf1');grad.addColorStop(1,'#f2dbc7');
+    ctx.fillStyle=grad;ctx.fillRect(361,173,546,353);
+    // Keep only the shadow already embedded in cream-cake-base.svg.
+    // Actual honey strokes and decorations are rendered inside the print.
+    drawShowcaseCake(640,355,.70);
+    ctx.restore();
+    // Wide white lower edge is the recognizable instant-photo signature.
+    txt('My Honey Cake',634,558,27,C.deep,'center',800);
+    txt('Made by you  ·  LOOOOK',634,591,16,C.dim);
+    ctx.restore();
+    // Small non-obstructive stars sit outside the photograph.
+    for(let i=0;i<10;i++){
+      const angle=i*2.4;
+      const xx=640+Math.cos(angle)*(343+i%2*24);
+      const yy=372+Math.sin(angle)*(234+i%3*8);
+      showcaseStar(xx,yy,i%2?6:9,appear*.75);
+    }
+  }
+  // Restart appears only after the photo has landed and been held on screen.
+  if(time>=showcasePanelAt){
+    const p=easeBee(clamp((time-showcasePanelAt)/.48,0,1));
+    ctx.save();ctx.globalAlpha=p;
+    // Keep text outside the printed picture.
+    btn('PLAY AGAIN',showcaseRestart.x,showcaseRestart.y,
+      showcaseRestart.w,showcaseRestart.h,true);
+    ctx.restore();
   }
 }
 
 function draw(){
-  sky();
+  if(isBakingStage())drawBakeryBackground();
+  else sky();
   if([
     'home','calibration','flower','flowerDone',
     'flight','flightDone','maze','mazeDone'
@@ -929,6 +1189,7 @@ function draw(){
     const stage=
       state==='cream'?'SPREAD CREAM':
       state==='honey'?'DRAW HONEY':
+      state==='honeyDone'?'HONEY COMPLETE':
       state==='decorate'?'ADD DECORATIONS':
       state==='result'?'YOUR CREATION':'LET’S BAKE';
 
@@ -936,140 +1197,120 @@ function draw(){
       'CHAPTER 3 · MAKE THE CAKE',
       stage,
       state==='cream'?`${cream}/10`:
-      state==='honey'?`${Math.floor(honeyTime)}s / 20s`:
-      state==='decorate'?`${placed.filter(Boolean).length}/3`:'✓'
+      state==='honey'?`${Math.max(0,Math.ceil(honeyRequiredSeconds(inputMode)-honeyTime))}s left`:
+      state==='decorate'?`${decorations.length} added`:'✓'
     );
 
-    round(82,147,1116,532,35,'#fff8edcf','#fff');
+    const honeyViewing=state==='honey'||state==='honeyDone';
+    // The camera moves forward: fade out the kitchen until only the cake and
+    // a quiet neutral backdrop remain. UI stays above the cake at fixed size.
+    if(honeyViewing){
+      const focus=honeyZoomProgress();
+      ctx.save();
+      ctx.globalAlpha=focus;
+      ctx.fillStyle='#fff8ee';
+      ctx.fillRect(0,116,W,H-116);
+      ctx.restore();
+    }
+    // Only cream/honey steps use a bottom status background.
+    // Decorate and final result deliberately have no white toolbar.
+    if(state==='cream'||state==='honey'||state==='creamDone'||state==='honeyDone')
+      round(320,645,640,62,24,'#fffaf2e2','#ffffff9c');
+    if(state!=='result'){
+    ctx.save();
+    if(honeyViewing)applyHoneyView();
     cakeDraw();
-
-    for(let i=0;i<10;i++){
-      let a=-Math.PI/2+(i+.5)*TAU/10;
-      let px=cake.x+Math.cos(a)*208;
-      let py=cake.y+Math.sin(a)*113;
-      if(i<cream||state!=='cream'){
-        ellipse(px,py,22,13,'#fefeff','#f0dce5',2);
-      }else if(i===cream){
-        ellipse(px,py,27,19,'#f8bdd1','#dd83a7',2);
-      }
+    if(state==='honey' && time>=honeyZoomDuration){
+      ctx.save();
+      // Guide fades out after zoom settles; it is never part of honey strokes.
+      ctx.globalAlpha=0.24*clamp(1-(time-honeyZoomDuration)/1.6,0,1);
+      ctx.beginPath();ctx.ellipse(cake.x,cake.y-10,honeyPaintRegion.rx,honeyPaintRegion.ry,0,0,TAU);
+      ctx.setLineDash([8,12]);ctx.lineWidth=2;ctx.strokeStyle='#e9bf74';ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
     }
 
+    // Honey is rendered *before* pink puffs, and clipped to avoid all puff zones.
+    if(['honey','honeyDone','decorate','result'].includes(state)){
+      drawHoneyProtected();
+    }
+    for(let i=0;i<10;i++){
+      const a=-Math.PI/2+(i+.5)*TAU/10;
+      const px=cake.x+Math.cos(a)*208;
+      const py=cake.y+Math.sin(a)*113;
+      if(i<cream||state!=='cream')creamRosette(px,py,'done');
+      else if(i===cream)creamRosette(px,py,'active');
+      else creamRosette(px,py,'waiting');
+    }
+    ctx.restore();
+
     if(state==='cream'){
-      let a=-Math.PI/2+(cream+.5)*TAU/10;
+      const a=-Math.PI/2+(cream+.5)*TAU/10;
       const px=cake.x+Math.cos(a)*208;
       const py=cake.y+Math.sin(a)*113;
       if(hold.key==='cream-'+cream)
-        ring(px,py,
-          hold.t/(inputMode==='gaze'?.65:.44),28);
-      txt('Follow the pink cream puffs in order',
-        640,624,19,C.dim);
+        ring(px,py,hold.t/(inputMode==='gaze'?.65:.44),28);
+      txt('Follow the pink cream puffs in order',640,664,19,C.dim);
     }
-
-    if([
-      'honey','honeyDone','decorate','result'
-    ].includes(state)){
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cake.x,cake.y-10,213,117,0,0,TAU);
-      ctx.clip();
-      ctx.beginPath();
-      let open=false;
-      for(let p of honeyPath){
-        if(p){
-          if(!open){
-            ctx.moveTo(p.x,p.y);
-            open=true;
-          }else{
-            ctx.lineTo(p.x,p.y);
-          }
-        }else{
-          open=false;
-        }
-      }
-      ctx.strokeStyle='#e8ac43';
-      ctx.lineWidth=15;
-      ctx.lineJoin='round';
-      ctx.lineCap='round';
-      ctx.stroke();
-      ctx.restore();
-
-      if(state==='honey'){
-        txt(
-          `Draw honey freely · ${Math.floor(honeyTime)} / ${inputMode==='gaze'?12:20} seconds · ${honeyTiles.size}/${inputMode==='gaze'?12:60} coverage`,
-          640,626,19,C.dim
-        );
-        round(400,656,480,9,5,'#eedacf');
-        round(
-          400,656,
-          480*clamp(
-            Math.min(
-              honeyTime/(inputMode==='gaze'?12:20),
-              honeyTiles.size/(inputMode==='gaze'?12:60)
-            ),0,1
-          ),
-          9,5,C.gold
-        );
-      }
+    if(state==='honey'){
+      const ready=time>=honeyZoomDuration;
+      txt(ready
+          ?`Honey time left: ${Math.max(0,Math.ceil(honeyRequiredSeconds(inputMode)-honeyTime))}s · ${honeyTiles.size}/${inputMode==='gaze'?12:60} coverage`
+          :'Cake is getting closer... Start drawing when it settles!',
+        640,664,18,C.dim);
+      round(415,691,450,8,4,'#eedacf');
+      round(415,691,450*clamp(Math.min(
+        honeyTime/honeyRequiredSeconds(inputMode),
+        honeyTiles.size/(inputMode==='gaze'?12:60)),0,1),8,4,C.gold);
     }
 
     if(state==='decorate'){
-      for(let i=0;i<3;i++){
-        if(placed[i]){
-          decoDraw(i,...decorPlace[i],1);
-        }else if(chosen!==i){
-          ellipse(...decorPos[i],51,45,
-            '#fff0e2','#ead4c8');
-          decoDraw(i,...decorPos[i]);
-          if(hold.key==='choose-'+i)
-            ring(...decorPos[i],
-              hold.t/(inputMode==='gaze'?1.3:3),47);
+      // Already placed toppings are always visible and never move again.
+      for(const item of decorations){
+        decoDraw(item.type,item.x,item.y,0.92);
+      }
+      // A preview follows the user's pointer (or gaze), with a soft position cue.
+      if(chosen!==null && mouse.inside && decorationPointAllowed(mouse)){
+        ctx.save();ctx.globalAlpha=0.70;
+        decoDraw(chosen,mouse.x,mouse.y,0.94);
+        ctx.restore();
+        if(hold.key==='decor-place'){
+          ring(mouse.x,mouse.y,hold.t/decorPlaceSeconds,35);
         }
       }
-      if(chosen!==null){
-        if(mouse.inside)
-          decoDraw(chosen,mouse.x,mouse.y,1.1);
-        if(hold.key==='place-'+chosen)
-          ring(mouse.x,mouse.y,
-            hold.t/(inputMode==='gaze'?1.3:3),48);
-        txt('Move to the cake and hold',
-          640,625,20,C.deep);
-      }else{
-        txt('Hold over a topping to select',
-          640,625,20,C.dim);
+      // Three floating circles — no rectangular white toolbar.
+      // The ingredient controls rest directly on the bakery countertop.
+      for(let i=0;i<3;i++){
+        const b=decorButtons[i];
+        ellipse(b.x,b.y+3,40,40,'#8f665223');
+        ellipse(b.x,b.y,37,37,
+          chosen===i?'#ffe8f0':'#fff9f4',
+          chosen===i?C.deep:'#e2b9b9',chosen===i?4:2);
+        decoDraw(i,b.x,b.y,0.67);
+        if(hold.key==='decor-select-'+i)
+          ring(b.x,b.y,hold.t/decorSelectSeconds,43);
       }
-      txt('🍓',450,661,15);
-      txt('🫐',650,661,15);
-      txt('⭐',855,661,15);
+      const canFinish=decorations.length>0;
+      round(decorFinish.x,decorFinish.y,decorFinish.w,decorFinish.h,20,
+        canFinish?C.deep:'#e5dce0',canFinish?'#c96186':'#d4cbd0');
+      txt('FINISH DECORATING',decorFinish.x+decorFinish.w/2,
+        decorFinish.y+decorFinish.h/2,19,canFinish?'#ffffff':C.dim);
+      txt(chosen===null?'Hold on a topping to select':
+          'Hold on the cake to place · move to a new spot to repeat',
+          640,602,17,C.dim);
     }
 
-    if(state==='creamDone')
-      overlay('Cream complete!',
-        'Next, draw your golden honey.',
-        'DRAW HONEY');
+    if(state==='creamDone'){
+      chapter3CreamConfetti(time);
+      if(time>=0.65)chapter3CreamResultPanel(time);
+    }
 
-    if(state==='honeyDone')
-      overlay('Honey complete!',
-        'Time to add your cake decorations.',
-        'DECORATE');
+    if(state==='honeyDone'){
+      chapter3HoneyConfetti(time);
+      if(time>=0.65)chapter3HoneyResultPanel(time);
+    }
 
-    if(state==='result'){
-      for(let i=0;i<3;i++)
-        decoDraw(i,...decorPlace[i],1.25);
-      round(345,151,590,122,24,'#fff7f2e8','#f2d9d8');
-      txt('YOU DID IT!',640,194,36,C.deep,'center',900);
-      txt('One lovely honey cake, made by you!',
-        640,234,20);
-      round(358,574,564,105,22,
-        '#fffaf3e9','#e9dad5');
-      txt(
-        `Honey ${flowers}/5  ·  Flight 4/4  ·  Decorations 3/3`,
-        640,601,18
-      );
-      txt(
-        `Maze bumps ${mazeFails}  ·  Gaze breaks ${gazeBreaks}`,
-        640,632,17,C.dim
-      );
-      btn('PLAY AGAIN',500,650,280,51,true);
+    } else {
+      drawFinalShowcase();
     }
   }
 
@@ -1199,6 +1440,114 @@ function chapter2FlightResultPanel(t){
   ctx.restore();
 }
 
+// LOOOOK_CH3_CREAM_CELEBRATION_V1 — stays on the finished cream cake.
+// LOOOOK_CH3_HONEY_CELEBRATION_V1
+// Canvas-only celebration in screen coordinates, over the zoomed cake.
+function chapter3HoneyConfetti(t){
+  const colors=['#ed9cb8','#f7c86c','#a7cfb6','#bcaee5','#a7d2e2'];
+  const fade=clamp(t/.28,0,1)*clamp((3.7-t)/1.1,0,1);
+  if(fade<=0)return;
+  ctx.save();
+  for(let i=0;i<56;i++){
+    const y=-80-((i*37)%275)+t*(96+(i%7)*18);
+    if(y<143||y>690)continue;
+    const x=95+((i*139)%1100)+Math.sin(t*1.4+i*1.4)*16;
+    ctx.save();
+    ctx.globalAlpha=fade*.83;
+    ctx.translate(x,y);
+    ctx.rotate(t*(.75+(i%5)*.12)+i*.6);
+    ctx.fillStyle=colors[i%colors.length];
+    if(i%4===0)ellipse(0,0,4,4,colors[i%colors.length]);
+    else ctx.fillRect(-3,-6,6,12);
+    ctx.restore();
+  }
+  for(let i=0;i<9;i++){
+    const a=i*TAU/9+.18;
+    const x=640+Math.cos(a)*480;
+    const y=415+Math.sin(a)*230;
+    const r=5+1.5*Math.sin(t*3+i);
+    ctx.globalAlpha=fade*(.62+.22*Math.sin(t*2+i)**2);
+    ctx.fillStyle=i%2?'#f7c15e':'#f2a4bc';
+    ctx.beginPath();
+    ctx.moveTo(x,y-r*1.7);
+    ctx.quadraticCurveTo(x+r*.23,y-r*.23,x+r,y);
+    ctx.quadraticCurveTo(x+r*.23,y+r*.23,x,y+r*1.7);
+    ctx.quadraticCurveTo(x-r*.23,y+r*.23,x-r,y);
+    ctx.quadraticCurveTo(x-r*.23,y-r*.23,x,y-r*1.7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function chapter3HoneyResultPanel(t){
+  const p=clamp((t-.65)/.55,0,1);
+  const ease=p*p*(3-2*p);
+  ctx.save();
+  ctx.globalAlpha=ease;
+  ctx.translate(640,359);
+  const scale=.95+.05*ease;
+  ctx.scale(scale,scale);
+  ctx.translate(-640,-359+(1-ease)*16);
+  overlay('Honey complete!',
+    'Beautiful! Your golden honey is ready.',
+    'DECORATE');
+  ctx.restore();
+}
+
+function chapter3CreamConfetti(t){
+  const colors=['#ec9db7','#f2cb74','#9fceaa','#b8a9df','#a6cdda'];
+  const fade=clamp(t/0.3,0,1)*clamp((3.8-t)/1.2,0,1);
+  if(fade<=0)return;
+  ctx.save();
+  // Confetti is intentionally light and stays below the top instruction bar.
+  for(let i=0;i<52;i++){
+    const x0=140+((i*151)%1000);
+    const y=-70-((i*43)%290)+t*(89+(i%8)*17);
+    if(y<158||y>665)continue;
+    const x=x0+Math.sin(t*1.35+i*1.41)*16;
+    ctx.save();
+    ctx.globalAlpha=fade*.84;
+    ctx.translate(x,y);
+    ctx.rotate(t*(.7+(i%4)*.19)+i*.8);
+    ctx.fillStyle=colors[i%colors.length];
+    if(i%4===0)ellipse(0,0,4,4,colors[i%colors.length]);
+    else ctx.fillRect(-3,-5,6,10);
+    ctx.restore();
+  }
+  // Subtle four-point stars frame the cake without covering frosting targets.
+  for(let i=0;i<8;i++){
+    const a=i*TAU/8+.14;
+    const x=cake.x+Math.cos(a)*315;
+    const y=cake.y+Math.sin(a)*177;
+    const sz=5+2*Math.sin(t*3+i*2);
+    ctx.save();
+    ctx.globalAlpha=fade*(.55+.3*Math.sin(t*2+i)**2);
+    ctx.fillStyle=i%2?'#f4bb68':'#e9a4c1';
+    ctx.beginPath();
+    ctx.moveTo(x,y-sz*1.7);
+    ctx.quadraticCurveTo(x+sz*.22,y-sz*.22,x+sz,y);
+    ctx.quadraticCurveTo(x+sz*.22,y+sz*.22,x,y+sz*1.7);
+    ctx.quadraticCurveTo(x-sz*.22,y+sz*.22,x-sz,y);
+    ctx.quadraticCurveTo(x-sz*.22,y-sz*.22,x,y-sz*1.7);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function chapter3CreamResultPanel(t){
+  const p=clamp((t-0.65)/0.55,0,1);
+  const ease=p*p*(3-2*p);
+  ctx.save();
+  ctx.globalAlpha=ease;
+  ctx.translate(640,359);
+  const scale=.95+.05*ease;
+  ctx.scale(scale,scale);
+  ctx.translate(-640,-359+(1-ease)*16);
+  overlay('Cream complete!',
+    'Beautiful! Now add your golden honey.',
+    'DRAW HONEY');
+  ctx.restore();
+}
+
 function chapter1Confetti(t){
   const colors=['#f1a6bd','#f5c95c','#a5cfb5','#b6a9e0','#a6cfe4'];
   ctx.save();
@@ -1281,22 +1630,19 @@ function click(){
   }else if(state==='mazeDone'&&time>=chapter2MazePanelDelay&&hit(452,409,376,69)){
     cream=0;
     transition('cream');
-  }else if(state==='creamDone'&&hit(452,409,376,69)){
+  }else if(state==='creamDone'&&time>=creamCelebrateDelay&&hit(452,409,376,69)){
     transition('honey');
-  }else if(state==='honeyDone'&&hit(452,409,376,69)){
+  }else if(state==='honeyDone'&&time>=honeyCelebrateDelay&&hit(452,409,376,69)){
     transition('decorate');
-  }else if(state==='result'&&hit(500,650,280,51)){
+  }else if(state==='decorate'){
+    // Explicit completion is clickable in Mouse Mode. Ingredient selection
+    // and topping placement are intentionally dwell-only in both modes.
+    if(hit(decorFinish.x,decorFinish.y,decorFinish.w,decorFinish.h)){
+      finishDecorating();
+      return;
+    }
+  }else if(state==='result'&&time>=showcasePanelAt+.48&&hit(showcaseRestart.x,showcaseRestart.y,showcaseRestart.w,showcaseRestart.h)){
     restart();
-  }else if(
-    state==='decorate'&&
-    chosen!==null&&
-    inEllipse(cake.x,cake.y-10,210,118)
-  ){
-    placed[chosen]=true;
-    chosen=null;
-    resetHold();
-    toast('Decoration placed!');
-    if(placed.every(Boolean))transition('result');
   }
 }
 
@@ -1343,15 +1689,18 @@ function menuActions(){
     mazeDone:time>=chapter2MazePanelDelay ? [
       ['next',452,409,376,69]
     ] : [],
-    creamDone:[
+    creamDone:time>=creamCelebrateDelay ? [
       ['next',452,409,376,69]
-    ],
-    honeyDone:[
+    ] : [],
+    honeyDone:time>=honeyCelebrateDelay ? [
       ['next',452,409,376,69]
-    ],
-    result:[
-      ['restart',500,650,280,51]
-    ]
+    ] : [],
+    decorate:decorations.length>0 ? [
+      ['finishDecor',decorFinish.x,decorFinish.y,decorFinish.w,decorFinish.h]
+    ] : [],
+    result:time>=showcasePanelAt+.48 ? [
+      ['restart',showcaseRestart.x,showcaseRestart.y,showcaseRestart.w,showcaseRestart.h]
+    ] : []
   };
   return actions[state]||[];
 }
@@ -1360,6 +1709,9 @@ function scoreMenuArea(area){
   if(!mouse.inside)return 0;
 
   const [,x,y,w,h]=area;
+  if(area[0]==='finishDecor'){
+    return mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h ? 1 : 0;
+  }
 
   // Calculate distance outside the visible button.
   const dx=Math.max(x-mouse.x,0,mouse.x-(x+w));

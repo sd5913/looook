@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" role="img" aria-label="Short pink piped whipped cream rosette">
+<!-- LOOOOK_CH3_SHORT_PINK_CREAM_V2: short, low, smooth, continuous outlines. -->
+<ellipse cx="48" cy="55" rx="31" ry="5" fill="#b86b8b" fill-opacity=".15"/>
+<path d="M17 44 C17 37 24 33 32 31 C34 25 40 22 45 21 C48 19 52 15 51 12 C59 17 60 22 59 25 C66 27 69 31 69 33 C77 35 80 40 79 45 C78 54 65 57 48 57 C30 57 18 53 17 44 Z" fill="#f2a1c0" stroke="#df7fa4" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M20 43 C30 51 66 51 76 43 C73 52 62 54 48 54 C34 54 23 51 20 43Z" fill="#e98eaf"/>
+<path d="M27 38 C35 44 59 45 69 38 C66 46 57 49 48 49 C39 49 30 45 27 38Z" fill="#ffc5d8"/>
+<path d="M35 30 C41 35 54 35 61 31 C60 38 54 41 48 41 C41 41 37 37 35 30Z" fill="#f9accb"/>
+<path d="M43 26 C49 25 53 21 52 17 C58 22 57 29 51 31 C47 33 44 30 43 26Z" fill="#ffe1ec"/>
+<path d="M28 41 C34 38 37 37 40 37" fill="none" stroke="#ffe3ec" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M40 29 C45 27 49 26 51 23" fill="none" stroke="#fff0f5" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

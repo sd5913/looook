@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <pattern id="tiles" width="58" height="58" patternUnits="userSpaceOnUse"><path d="M58 0H0V58" fill="none" stroke="#e9dcd6" stroke-width="1.7" opacity=".55"/></pattern>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fcf8f2"/><stop offset="1" stop-color="#f7eae0"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f7e0cc"/><stop offset="1" stop-color="#eac3aa"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#f5ffff" stop-opacity=".94"/><stop offset="1" stop-color="#e9f9fb" stop-opacity=".75"/></linearGradient>
+ <linearGradient id="honey" x2="0" y2="1"><stop stop-color="#ffe48a"/><stop offset="1" stop-color="#f4b540"/></linearGradient>
+ <clipPath id="win"><rect x="984" y="159" width="194" height="155" rx="17"/></clipPath>
+</defs>
+<rect width="1280" height="720" fill="url(#wall)"/>
+<rect y="112" width="1280" height="270" fill="url(#tiles)"/>
+<!-- kitchen wall shelf -->
+<rect x="82" y="242" width="272" height="20" rx="8" fill="#d4a589"/>
+<rect x="85" y="238" width="270" height="17" rx="7" fill="#ecc6a8" stroke="#d5a98b" stroke-width="3"/>
+<path d="M110 261v24m220-24v24" stroke="#d4a589" stroke-width="13" stroke-linecap="round"/>
+<!-- jars -->
+<g stroke="#d8b5a4" stroke-width="3">
+ <rect x="114" y="183" width="52" height="54" rx="13" fill="url(#glass)"/>
+ <rect x="121" y="174" width="39" height="13" rx="5" fill="#f8d6bc"/>
+ <rect x="184" y="187" width="53" height="50" rx="12" fill="#fdf5d9"/>
+ <rect x="190" y="177" width="41" height="15" rx="5" fill="#f4d2b1"/>
+ <rect x="252" y="185" width="58" height="52" rx="13" fill="#fff3ef"/>
+ <rect x="259" y="175" width="44" height="14" rx="5" fill="#f5d2b2"/>
+</g>
+<g fill="#e8a3b8"><circle cx="264" cy="208" r="5"/><circle cx="282" cy="209" r="6"/><circle cx="295" cy="216" r="5"/><circle cx="271" cy="225" r="5"/><circle cx="290" cy="229" r="5"/></g>
+<!-- arched window -->
+<path d="M968 330V196Q968 139 1027 139H1136Q1196 139 1196 196V330Z" fill="#f3d2b9" stroke="#e7bda0" stroke-width="6"/>
+<path d="M984 315V197Q984 156 1029 156H1133Q1178 156 1178 197V315Z" fill="#cceaf7"/>
+<g clip-path="url(#win)"><path d="M980 296Q1023 260 1064 295Q1110 249 1184 294V336H980Z" fill="#bcdca7"/><path d="M982 320Q1032 279 1087 312Q1122 276 1185 299V340H982Z" fill="#98ca95"/><ellipse cx="1021" cy="198" rx="27" ry="14" fill="#fff" opacity=".7"/><ellipse cx="1049" cy="190" rx="30" ry="18" fill="#fff" opacity=".8"/></g>
+<path d="M1082 151V328M979 255H1184" stroke="#e9bfa5" stroke-width="11"/>
+<!-- herb plant left -->
+<path d="M71 357V224" stroke="#8cb57b" stroke-width="6" stroke-linecap="round"/>
+<g fill="#a6cc80" stroke="#8fb774" stroke-width="3"><ellipse cx="52" cy="237" rx="22" ry="12" transform="rotate(28 52 237)"/><ellipse cx="83" cy="218" rx="22" ry="12" transform="rotate(-30 83 218)"/><ellipse cx="50" cy="273" rx="20" ry="11" transform="rotate(25 50 273)"/><ellipse cx="92" cy="266" rx="21" ry="12" transform="rotate(-31 92 266)"/><ellipse cx="54" cy="308" rx="19" ry="11" transform="rotate(25 54 308)"/></g>
+<path d="M49 355H97L91 394H58Z" fill="#f8d8be" stroke="#dcb19f" stroke-width="3"/>
+<!-- potted plant right -->
+<path d="M1199 372L1203 279" fill="none" stroke="#92b983" stroke-width="5"/>
+<g fill="#b6d48b" stroke="#97be79" stroke-width="3"><ellipse cx="1185" cy="301" rx="24" ry="13" transform="rotate(32 1185 301)"/><ellipse cx="1224" cy="297" rx="22" ry="12" transform="rotate(-40 1224 297)"/><ellipse cx="1194" cy="329" rx="23" ry="12" transform="rotate(30 1194 329)"/><ellipse cx="1227" cy="335" rx="18" ry="11" transform="rotate(-28 1227 335)"/></g>
+<path d="M1172 368H1239L1231 424Q1205 439 1180 423Z" fill="#ffdfce" stroke="#dfa98d" stroke-width="4"/>
+<!-- countertop and lower table -->
+<rect y="377" width="1280" height="343" fill="url(#wood)"/>
+<rect y="373" width="1280" height="20" fill="#f9e2d0" stroke="#e7bca2" stroke-width="3"/>
+<path d="M0 545Q610 530 1280 549" stroke="#e7bca7" stroke-width="2" opacity=".45" fill="none"/>
+<path d="M0 663Q600 651 1280 669" stroke="#e7bca7" stroke-width="2" opacity=".4" fill="none"/>
+<!-- CH3_PROPS_V2: detailed but still flat pastel kitchen props. -->
+<!-- ceramic whipped cream mixing bowl -->
+<ellipse cx="144" cy="624" rx="100" ry="17" fill="#ae817c" opacity=".20"/>
+<path d="M65 523Q65 602 143 613Q223 602 225 523Z" fill="#e7a8c2" stroke="#a86e88" stroke-width="4"/>
+<path d="M81 542Q94 581 143 586Q200 580 210 542" fill="none" stroke="#fbdce9" stroke-width="7" opacity=".85"/>
+<ellipse cx="145" cy="522" rx="83" ry="29" fill="#fff6e9" stroke="#af7892" stroke-width="4"/>
+<ellipse cx="145" cy="523" rx="71" ry="22" fill="#fbf2e9"/>
+<!-- a coherent cream swirl, not disconnected lines -->
+<path d="M93 525Q106 505 126 507Q121 492 139 490Q150 468 164 486Q190 488 191 517Q174 540 131 537Q110 539 93 525Z" fill="#fffdf7" stroke="#ead8c7" stroke-width="3" stroke-linejoin="round"/>
+<path d="M111 525Q141 520 158 501Q165 491 158 486" fill="none" stroke="#f3dfc7" stroke-width="6" stroke-linecap="round"/>
+<path d="M129 512Q157 507 170 499" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<!-- wooden cream spatula -->
+<path d="M202 511L230 453Q238 443 247 451Q253 457 247 465L217 519Z" fill="#eebd8e" stroke="#ad795f" stroke-width="4" stroke-linejoin="round"/>
+<path d="M229 469L212 505" stroke="#ffe0ba" stroke-width="4" stroke-linecap="round"/>
+<circle cx="236" cy="456" r="2.6" fill="#ad795f"/>
+<!-- honey jar with glass rim, wooden lid, hanging label and honey dipper -->
+<ellipse cx="1128" cy="626" rx="101" ry="17" fill="#af8075" opacity=".19"/>
+<path d="M1079 481Q1057 498 1056 521L1058 577Q1061 611 1098 612H1168Q1207 611 1209 577V521Q1208 500 1186 481Z" fill="#f5fcfb" fill-opacity=".86" stroke="#9bbac0" stroke-width="5" stroke-linejoin="round"/>
+<path d="M1064 548Q1124 537 1201 547V576Q1200 605 1169 605H1097Q1066 604 1064 577Z" fill="url(#honey)"/>
+<path d="M1071 548Q1130 537 1195 549" fill="none" stroke="#ffe99c" stroke-width="8" stroke-linecap="round"/>
+<path d="M1081 503Q1070 515 1073 538" stroke="#ffffff" stroke-width="8" opacity=".80" fill="none" stroke-linecap="round"/>
+<path d="M1191 509L1192 533" stroke="#ffffff" stroke-width="5" opacity=".65" stroke-linecap="round"/>
+<path d="M1075 480Q1129 494 1193 481L1194 504Q1166 518 1148 508Q1126 523 1104 509Q1092 516 1074 501Z" fill="#fff7ed" stroke="#c9988e" stroke-width="3"/>
+<rect x="1074" y="461" width="120" height="31" rx="13" fill="#eec49d" stroke="#a97667" stroke-width="4"/>
+<path d="M1088 468H1178" stroke="#ffe3bb" stroke-width="5" stroke-linecap="round"/>
+<path d="M1121 570L1135 560L1150 570V589H1121Z" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linejoin="round"/>
+<!-- isolated honey dipper, resting naturally on table -->
+<path d="M1212 597L1250 540" fill="none" stroke="#aa775d" stroke-width="10" stroke-linecap="round"/>
+<g transform="translate(1207 595) rotate(33)">
+ <rect x="-15" y="-19" width="30" height="41" rx="13" fill="#e3a64b" stroke="#b57d3d" stroke-width="3"/>
+ <path d="M-12 -8H12M-13 1H13M-11 10H11" stroke="#ffd883" stroke-width="4" stroke-linecap="round"/>
+</g>
+<!-- cloth at very bottom left -->
+<path d="M0 629Q92 629 162 688L143 720H0Z" fill="#fffbf3"/>
+<path d="M0 649L122 720M0 685L68 720M43 640L150 714M0 704L88 644" fill="none" stroke="#efbdd0" stroke-width="14" opacity=".7"/>
+</svg>
