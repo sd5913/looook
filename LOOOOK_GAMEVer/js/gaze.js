@@ -152,7 +152,9 @@ let previewOnly = false;
 // tracking interruptions. A frozen indicator is NEVER sent as game input.
 let lastReliableCursor = null;
 let lastReliableCursorAt = -Infinity;
-const FROZEN_CURSOR_MAX_MS = 8000;
+// A stale cursor is visual feedback only, never a valid gaze sample.
+// Keep it visible while Eye Mode is active, even after a long interruption.
+const PAUSED_CURSOR_SOFTEN_AFTER_MS = 1200;
 let mode = "mouse";
 let session = null;
 let selectedModel = null;
@@ -1216,27 +1218,48 @@ function updateSession(now, fresh, frameTimestamp) {
         finishAccuracyTest(s.saved, s.kind);
     }
 }
+// LOOOOK_GAZE_CURSOR_VISIBLE_WHILE_PAUSED_V1
+// The dot is always displayed at the last *trusted* position in Eye Mode.
+// When tracking pauses it stops moving and looks different, but cannot select
+// flowers, toppings or FINISH: callers explicitly invalidate game input.
 function showGazeCursor(x, y) {
     lastReliableCursor = {x, y};
     lastReliableCursorAt = performance.now();
     gazeCursor.dataset.tracking = 'active';
     gazeCursor.style.opacity = '1';
     gazeCursor.style.transition = 'opacity 0.16s ease';
+    gazeCursor.style.borderStyle = 'solid';
+    gazeCursor.style.borderColor = '#fff';
+    gazeCursor.style.background = 'rgba(0, 191, 165, 0.82)';
+    gazeCursor.style.boxShadow =
+        '0 0 0 4px rgba(255,255,255,.80), ' +
+        '0 0 0 14px rgba(0,191,165,.18), ' +
+        '0 3px 14px rgba(33,95,86,.23)';
+    gazeCursor.title = 'Eye tracking active';
     gazeCursor.hidden = false;
     placeAtCanvasPoint(gazeCursor, x, y);
 }
 function showPausedGazeCursor(now = performance.now()) {
-    // Show a DIM, FROZEN last known position instead of flashing away each
-    // time pose drift / brief frame loss is detected. False dwell is prevented
-    // separately by input.setGaze(..., false), never by hiding the dot.
-    if (lastReliableCursor && now - lastReliableCursorAt < FROZEN_CURSOR_MAX_MS) {
-        gazeCursor.hidden = false;
-        gazeCursor.dataset.tracking = 'paused';
-        gazeCursor.style.opacity = '0.30';
-        placeAtCanvasPoint(gazeCursor, lastReliableCursor.x, lastReliableCursor.y);
-    } else {
+    // Do NOT fabricate updated gaze coordinates when the webcam loses tracking.
+    // If no trustworthy point exists yet, there is nothing safe to freeze.
+    if (!lastReliableCursor) {
         gazeCursor.hidden = true;
+        return;
     }
+    const recentlyActive = now - lastReliableCursorAt <= PAUSED_CURSOR_SOFTEN_AFTER_MS;
+    gazeCursor.dataset.tracking = 'paused';
+    gazeCursor.style.transition = 'opacity 0.16s ease';
+    // Maintain good contrast on white cake, cream and bright garden scenery.
+    gazeCursor.style.opacity = recentlyActive ? '0.90' : '0.72';
+    gazeCursor.style.borderStyle = recentlyActive ? 'solid' : 'dashed';
+    gazeCursor.style.borderColor = recentlyActive ? '#fff' : '#fff2a5';
+    gazeCursor.style.background = 'rgba(0, 182, 158, 0.90)';
+    gazeCursor.style.boxShadow = recentlyActive
+        ? '0 0 0 4px rgba(255,255,255,.90), 0 0 0 14px rgba(0,191,165,.24), 0 3px 14px rgba(33,95,86,.32)'
+        : '0 0 0 4px rgba(255,242,165,.96), 0 0 0 14px rgba(0,191,165,.22), 0 3px 14px rgba(33,95,86,.40)';
+    gazeCursor.title = 'Eye tracking paused; dot frozen at last reliable position';
+    gazeCursor.hidden = false;
+    placeAtCanvasPoint(gazeCursor, lastReliableCursor.x, lastReliableCursor.y);
 }
 function headMoved(feature) {
     if (!headReference) return false;
@@ -1609,10 +1632,14 @@ window.addEventListener("keydown", event => {
 });
 window.addEventListener("resize", () => {
     positionTarget();
-    if (!gazeCursor.hidden &&
-        smoothed) {
+    if (gazeCursor.hidden) return;
+    // Resizing is not a new webcam observation; never refresh the
+    // last-trusted timestamp or falsely mark a paused dot as active.
+    if (gazeCursor.dataset.tracking === 'paused' && lastReliableCursor) {
+        placeAtCanvasPoint(gazeCursor, lastReliableCursor.x, lastReliableCursor.y);
+    } else if (mode === 'gaze' && smoothed) {
         const output = adjustedOutput(smoothed);
-        showGazeCursor(output.x, output.y);
+        placeAtCanvasPoint(gazeCursor, output.x, output.y);
     }
 });
 window.addEventListener("pagehide", () => {
