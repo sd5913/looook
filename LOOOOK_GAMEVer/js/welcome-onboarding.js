@@ -1,6 +1,8 @@
 
-/* LOOOOK Eye Prep Exact Art v12 (home and game unaffected); originally Complete Independent Layers v9
-   Interface-only integration. Does not edit game.js or gaze.js.
+/* LOOOOK Eye Prep Exact Art v12 (home and game unaffected);
+   V7.4: re-open the illustrated fine-tune page from any playing chapter.
+   Pauses in-game state/timers while tuning, then resumes the same stage. originally Complete Independent Layers v9
+   Fine-tuning onboarding addition; does not edit game.js. It uses the V7.2 gaze adjustment API.
    Camera and nine-point calibration remain owned by gaze.js. */
 (() => {
   'use strict';
@@ -393,6 +395,69 @@
   #looook-onboard .ob-home #ob-mouse {left:51.5%;top:65.0%;width:28.0%;height:14.7%;}
   #looook-onboard .ob-home #ob-how {left:38.7%;top:81.4%;width:22.5%;height:11.0%;}
 
+
+  /* V7.2: fine-tune page between 9-point calibration and flower practice.
+     Reuses the original garden background, art, and cream/pink palette. */
+  #looook-onboard .ob-fine{min-height:100%;width:100%;padding:clamp(13px,2.2vw,25px);
+    display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.2vw,15px);
+    font-family:"Arial Rounded MT Bold","Nunito","Trebuchet MS",ui-rounded,system-ui,sans-serif;}
+  #looook-onboard .ob-fine-head{position:relative;width:min(820px,87%);flex-shrink:0;
+    border:2px solid #f0d5df;border-radius:28px;background:#fffaf0f5;
+    padding:13px 80px 13px 30px;box-shadow:0 8px 20px #7c536024;}
+  #looook-onboard .ob-fine-head h2{color:#87415d;font-size:clamp(24px,3vw,39px);font-weight:900;
+    line-height:1.05;text-shadow:0 2px 0 #fff;}
+  #looook-onboard .ob-fine-head p{font-size:clamp(12px,1.25vw,16px);
+    color:#805a70;margin-top:5px;line-height:1.4;}
+  #looook-onboard .ob-fine-bee{position:absolute;right:10px;top:50%;width:clamp(64px,7.5vw,92px);
+    transform:translateY(-50%);filter:drop-shadow(0 4px 6px #a7778c33);pointer-events:none;}
+  #looook-onboard .ob-fine-field{position:relative;flex:1 1 210px;width:min(860px,84%);
+    min-height:175px;max-height:360px;border:3px solid #ffffffde;border-radius:28px;
+    overflow:hidden;background:linear-gradient(180deg,#e8f6f7f5,#fffbeded 75%,#e7f2daed);
+    box-shadow:0 6px 25px #72597024;}
+  #looook-onboard .ob-fine-field::after{content:'';position:absolute;left:0;right:0;bottom:0;
+    height:18%;background:#cae4b8b8;border-radius:52% 58% 0 0;pointer-events:none;}
+  #looook-onboard .ob-fine-target{position:absolute;z-index:2;left:50%;top:50%;
+    transform:translate(-50%,-50%);width:68px;height:68px;pointer-events:none;}
+  #looook-onboard .ob-fine-target img{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px #ae6e8544);}
+  #looook-onboard .ob-fine-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+    width:13px;height:13px;border-radius:50%;background:#fff8ce;border:2px solid #b86675;
+    box-shadow:0 0 0 4px #fff7e6aa;}
+  #looook-onboard .ob-fine-target-label{position:absolute;z-index:3;top:10px;left:13px;
+    color:#90596b;background:#fffcf1e9;border-radius:30px;padding:5px 12px;
+    font-size:clamp(11px,1.1vw,14px);font-weight:900;}
+  #looook-onboard .ob-fine-controls{width:min(1030px,95%);flex-shrink:0;
+    border:2px solid #f1d7df;border-radius:24px;background:#fffaf2f7;
+    padding:13px 17px;display:grid;grid-template-columns:minmax(135px,.75fr) 1.4fr minmax(210px,1fr);
+    gap:15px;align-items:center;box-shadow:0 7px 20px #6d4b5820;}
+  #looook-onboard .ob-fine-offsets{text-align:left;color:#794c61;font-weight:900;
+    font-size:clamp(12px,1.2vw,16px);line-height:1.7;}
+  #looook-onboard .ob-fine-offsets strong{display:block;color:#cf608c;font-size:clamp(17px,1.7vw,23px);}
+  #looook-onboard .ob-fine-directions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  #looook-onboard .ob-fine button{font-size:clamp(11px,1.1vw,15px);padding:9px 11px;
+    border-radius:24px;white-space:nowrap;box-shadow:0 3px 0 #b84d78;}
+  #looook-onboard .ob-fine-directions button{background:#f7d6e1;color:#854d6a;
+    border:2px solid #e99dbb;box-shadow:none;}
+  #looook-onboard .ob-fine-directions button:hover{background:#f6c5d5;}
+  #looook-onboard .ob-fine-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;}
+  #looook-onboard .ob-fine-actions button{flex:1 1 auto;}
+  #looook-onboard .ob-fine-actions .ob-fine-primary{background:#d96890;color:#fff;}
+  #looook-onboard .ob-fine-actions .ob-fine-secondary{background:#fff6ee;color:#995473;
+    border:2px solid #efbbca;box-shadow:none;}
+  #looook-onboard .ob-fine-message{font-size:clamp(11px,1.15vw,14px);line-height:1.3;
+    color:#744c67;background:#fffaf4f0;padding:6px 15px;border-radius:18px;
+    max-width:90%;font-weight:800;min-height:24px;}
+  @media(max-width:850px){
+    #looook-onboard .ob-fine-controls{grid-template-columns:1fr 1.7fr;gap:10px;padding:9px;}
+    #looook-onboard .ob-fine-actions{grid-column:1/-1;justify-content:center;}
+    #looook-onboard .ob-fine-head{padding-right:70px;}
+    #looook-onboard .ob-fine-field{width:95%;}
+  }
+  @media(max-height:690px){
+    #looook-onboard .ob-fine{padding:9px;gap:6px;}
+    #looook-onboard .ob-fine-head{padding-top:8px;padding-bottom:8px;}
+    #looook-onboard .ob-fine-field{min-height:135px;}
+    #looook-onboard .ob-fine-controls{padding:9px;}
+  }
   `;
   document.head.appendChild(style);
   const prepStyles = document.createElement('link');
@@ -405,15 +470,32 @@
   wrap.setAttribute('aria-label','LOOOOK game onboarding');
   shell.appendChild(wrap);
   let page = 'home', calibrationStarted = false;
+  let fineTuneDuringGame = false;
+  let fullCalibrationDuringGame = false;
   let dwell = 0, last = performance.now(), celebrated = false;
   let doneDwell = 0, doneTriggered = false;
+  let doneMissSeconds = 0;
+  // A small hitbox margin helps gaze control without making the bee clickable.
+  // Short tracking gaps pause progress instead of wiping out the full hold.
+  const START_GAZE_GRACE_SECONDS = 0.40;
+  const START_GAZE_DECAY_PER_SECOND = 0.65;
   let howDwell = 0, howTriggered = false;
+  // Dedicated V7.2 fine-tuning state; never changes the nine-point model.
+  let fineCheck = null;
+  let fineResult = null;
+  const fineTargets = [
+    [0.50,0.50,'CENTER'],
+    [0.24,0.26,'TOP LEFT'],
+    [0.76,0.26,'TOP RIGHT'],
+    [0.24,0.74,'BOTTOM LEFT'],
+    [0.76,0.74,'BOTTOM RIGHT']
+  ];
   // Show the existing gaze cursor on practice, final ready, and HOW TO PLAY screens.
   const cursorOriginalZ = cursor?.style.getPropertyValue('z-index') || '';
   const cursorOriginalZPriority = cursor?.style.getPropertyPriority('z-index') || '';
   function syncPracticeCursor() {
     if (!cursor) return;
-    if (page === 'practice' || page === 'done' || page === 'how') cursor.style.setProperty('z-index','10001','important');
+    if (page === 'fineTune' || page === 'practice' || page === 'done' || page === 'how') cursor.style.setProperty('z-index','10001','important');
     else if (cursorOriginalZ) cursor.style.setProperty('z-index',cursorOriginalZ,cursorOriginalZPriority);
     else cursor.style.removeProperty('z-index');
   }
@@ -463,12 +545,64 @@
       <div class="ob-card"><p>Follow each pink dot with your eyes.</p>
       <p>Keep your head steady while each point is measured.</p>
       <p class="ob-note">The calibration uses your team's existing 9-point system. No new tracking algorithm is installed.</p></div>
-      <div class="ob-actions">${btn('ob-calibrate','START 9-POINT CALIBRATION')}${btn('ob-back','← BACK',true)}</div></div>`;
+      <p id="ob-ready-message" class="ob-note" role="status">After these nine points, five more dots will be measured automatically.</p>
+      <div class="ob-actions">${btn('ob-calibrate','START 9-POINT CALIBRATION')}${btn('ob-back','← BACK',true)}${fineTuneDuringGame ? btn('ob-return-game','RETURN TO GAME',true) : ''}</div></div>`;
     }else if(next==='calibrating'){
       wrap.innerHTML=bg+`<div class="ob-page ob-calibrating"><h2>CALIBRATING...</h2>
       <p class="ob-note">Look at the pink dot in the full-screen calibration view.</p>
       ${btn('ob-retry','RESTART CALIBRATION',true)}</div>`;
+    }else if(next==='fiveCalibration'){
+      wrap.innerHTML=bg+`<div class="ob-page ob-calibrating"><h2>5-POINT CALIBRATION</h2>
+      <p class="ob-note">Nine points finished. This is the SECOND step: five different pink dots, numbered 1/5 through 5/5. After this, the original practice and adventure pages will appear.</p></div>`;
+    }else if(next==='fiveFailed'){
+      wrap.innerHTML=bg+`<div class="ob-page ob-ready"><h2>5-POINT CALIBRATION PAUSED</h2>
+      <p class="ob-note">The camera couldn't collect five stable gaze points. Your nine-point calibration is preserved.</p>
+      <div class="ob-actions">${btn('ob-retry-five','RETRY 5-POINT')}${btn('ob-continue-nine','CONTINUE WITH 9-POINT',true)}</div></div>`;
+    }else if(next==='fineTune'){
+      // Manual adjustment is entered only through the left Eye Control panel.
+      // Do NOT switch the underlying game to mouse mode while tracking gaze.
+      fineAdjustApi()?.setPreviewOnly?.(true);
+      fineCheck=null;
+      fineResult=null;
+      wrap.innerHTML=bg+`<div class="ob-fine" aria-label="Fine tune eye tracking">
+        <div class="ob-fine-head">
+          <h2>FINE-TUNE YOUR GAZE</h2>
+          <p>If the green dot is offset, adjust it with the arrows. Changes apply to the game when you continue.</p>
+          <img class="ob-fine-bee" src="./assets/characters/bee-main.svg" alt="">
+        </div>
+        <div class="ob-fine-field" id="ob-fine-field" aria-label="Eye calibration reference area">
+          <span class="ob-fine-target-label" id="ob-fine-label">REFERENCE · CENTER</span>
+          <div id="ob-fine-target" class="ob-fine-target" aria-label="Pink calibration flower">
+            <img src="./assets/flowers/flower-pink.svg" alt="Pink flower">
+            <span class="ob-fine-center" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="ob-fine-message" class="ob-fine-message" role="status">Manual adjustment is optional. Look at the flower and move your green dot into place.</div>
+        <div class="ob-fine-controls">
+          <div class="ob-fine-offsets">GREEN DOT OFFSET
+            <strong id="ob-fine-offset-value">X +0 · Y +0</strong>
+            <small>Each tap moves 5 game-px</small>
+          </div>
+          <div class="ob-fine-directions">
+            <button type="button" id="ob-fine-left" aria-label="Move gaze point left">← LEFT</button>
+            <button type="button" id="ob-fine-right" aria-label="Move gaze point right">RIGHT →</button>
+            <button type="button" id="ob-fine-up" aria-label="Move gaze point up">↑ UP</button>
+            <button type="button" id="ob-fine-down" aria-label="Move gaze point down">DOWN ↓</button>
+          </div>
+          <div class="ob-fine-actions">
+            <button type="button" id="ob-fine-reset" class="ob-fine-secondary">RESET</button>
+            <button type="button" id="ob-fine-check" class="ob-fine-secondary">CHECK 5 SPOTS (OPTIONAL)</button>
+            <button type="button" id="ob-fine-confirm" class="ob-fine-primary">CONTINUE ✓</button>
+            <button type="button" id="ob-fine-recalibrate" class="ob-fine-secondary">9-POINT AGAIN</button>
+          </div>
+        </div>
+      </div>`;
+      syncFineOffsetReadout();
+      setFineTarget(0);
     }else if(next==='practice'){
+      // Unlock the real game gaze input after finishing manual fine tuning.
+      fineAdjustApi()?.setPreviewOnly?.(false);
+      window.LOOOOK_INPUT?.setMode?.('gaze');
       dwell=0;
       wrap.innerHTML=bg+`<div class="ob-page ob-practice"><h2>PRACTICE YOUR GAZE</h2>
       <p class="ob-copy">Look at the flower and hold your gaze for 2 seconds.</p>
@@ -489,7 +623,7 @@
       <p class="ob-note">Your eye tracking has been calibrated. Try to stay in the same position.</p>
       ${btn('ob-recalibrate','RECALIBRATE',true)}</div>`;
     }else if(next==='done'){
-      doneDwell=0;doneTriggered=false;
+      doneDwell=0;doneMissSeconds=0;doneTriggered=false;
       wrap.innerHTML=bg+`<div class="ob-page ob-done">${bee}<h2>GREAT! YOU'RE READY!</h2>
       <p class="ob-copy">Your gaze can help our little bee!</p>
       ${btn('ob-enter','START THE ADVENTURE')}
@@ -497,16 +631,263 @@
       <p id="ob-enter-hint" class="ob-gaze-hint" role="status">Look at the button for 2 seconds to start</p></div>`;
     }
   }
+  function fineAdjustApi(){ return window.LOOOOK_GAZE_ADJUST; }
+  function syncFineOffsetReadout(){
+    if(page!=='fineTune')return;
+    const value=fineAdjustApi()?.get?.() || {x:0,y:0};
+    const readout=wrap.querySelector('#ob-fine-offset-value');
+    if(readout)readout.textContent=`X ${value.x>=0?'+':''}${value.x} · Y ${value.y>=0?'+':''}${value.y}`;
+  }
+  function setFineTarget(index){
+    const [x,y,name]=fineTargets[index]||fineTargets[0];
+    const dot=wrap.querySelector('#ob-fine-target');
+    if(dot){dot.style.left=`${x*100}%`;dot.style.top=`${y*100}%`;}
+    const label=wrap.querySelector('#ob-fine-label');
+    if(label)label.textContent=`REFERENCE · ${name}`;
+  }
+  function fineMessage(value){
+    const el=wrap.querySelector('#ob-fine-message');
+    if(el)el.textContent=value;
+  }
+  function adjustFine(dx,dy){
+    if(page!=='fineTune'||fineCheck)return;
+    const api=fineAdjustApi();
+    if(!api?.ready?.()){
+      fineMessage('Eye tracking is not active. Check the camera and nine-point calibration.');
+      return;
+    }
+    const old=api.get();
+    api.set(old.x+dx,old.y+dy);
+    fineResult=null;
+    const confirm=wrap.querySelector('#ob-fine-confirm');
+    // Five-point testing is optional. A manual adjustment never blocks CONTINUE.
+    if(confirm)confirm.disabled=false;
+    syncFineOffsetReadout();
+    setFineTarget(0);
+    fineMessage('Look at the flower again. You can CONTINUE now or CHECK 5 SPOTS (optional).');
+  }
+  function startFineCheck(){
+    if(page!=='fineTune'||fineCheck)return;
+    if(!fineAdjustApi()?.ready?.()){
+      fineMessage('Eye tracking is not ready. Recenter and try again.');
+      return;
+    }
+    fineResult=null;
+    const confirm=wrap.querySelector('#ob-fine-confirm');
+    if(confirm)confirm.disabled=false;
+    fineCheck={index:0,phase:'prepare',start:performance.now(),samples:[],errors:[],retries:0,lastFrame:null};
+    setFineTarget(0);
+    fineMessage('OPTIONAL CHECK 1/5 · Look at CENTER pink flower. Click CHECK 5 SPOTS again to cancel.');
+  }
+  function fineMedian(values){
+    const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);
+    if(!sorted.length)return NaN;
+    const mid=Math.floor(sorted.length/2);
+    return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+  }
+  function progressFineCheck(now,calibrated){
+    const s=fineCheck;
+    if(page!=='fineTune'||!s)return;
+    if(!calibrated || !fineAdjustApi()?.ready?.()){
+      s.start=now;
+      fineMessage('Eye tracking paused. Recenter your head and look at the flower.');
+      return;
+    }
+    if(s.phase==='prepare'){
+      if(now-s.start<1000)return;
+      s.phase='collect';s.start=now;s.samples=[];s.lastFrame=null;
+      fineMessage(`CHECK ${s.index+1}/5 · Keep looking at the pink flower...`);
+      return;
+    }
+    const sample=fineAdjustApi()?.getMeasurement?.();
+    const r=wrap.querySelector('#ob-fine-target')?.getBoundingClientRect();
+    const canvasRect=game.getBoundingClientRect();
+    // Only count DISTINCT valid video frames, not repeatedly displayed pixels.
+    if(sample && Number.isFinite(sample.x) && Number.isFinite(sample.y) &&
+      sample.at!==s.lastFrame && r && canvasRect.width>0 && canvasRect.height>0){
+      const tx=r.left+r.width/2,ty=r.top+r.height*.44;
+      const targetX=(tx-canvasRect.left)*game.width/canvasRect.width;
+      const targetY=(ty-canvasRect.top)*game.height/canvasRect.height;
+      s.samples.push({
+        dx:sample.x*game.width-targetX,
+        dy:sample.y*game.height-targetY
+      });
+      s.lastFrame=sample.at;
+    }
+    if(now-s.start<1300)return;
+    if(s.samples.length<8){
+      s.retries++;
+      if(s.retries>3){
+        fineCheck=null;
+        fineMessage('Unable to measure gaze. Make sure the green dot is visible, then retry.');
+        setFineTarget(0);
+      }else{
+        s.phase='prepare';s.start=now;s.samples=[];s.lastFrame=null;
+        fineMessage(`CHECK ${s.index+1}/5 · Not enough tracking. Hold still and retry.`);
+      }
+      return;
+    }
+    const dx=fineMedian(s.samples.map(p=>p.dx));
+    const dy=fineMedian(s.samples.map(p=>p.dy));
+    s.errors.push({dx,dy,distance:Math.hypot(dx,dy)});
+    s.index++;
+    s.retries=0;
+    if(s.index<fineTargets.length){
+      s.phase='prepare';s.start=now;s.samples=[];s.lastFrame=null;
+      setFineTarget(s.index);
+      fineMessage(`CHECK ${s.index+1}/5 · Look at ${fineTargets[s.index][2]} pink flower.`);
+      return;
+    }
+    const avg=s.errors.reduce((sum,v)=>sum+v.distance,0)/s.errors.length;
+    const worst=Math.max(...s.errors.map(v=>v.distance));
+    const biasX=fineMedian(s.errors.map(v=>v.dx));
+    const biasY=fineMedian(s.errors.map(v=>v.dy));
+    const good=avg<=65 && worst<=125;
+    fineResult={avg,worst,good,biasX,biasY,offset:fineAdjustApi()?.get?.()};
+    fineCheck=null;
+    setFineTarget(0);
+    const confirm=wrap.querySelector('#ob-fine-confirm');
+    if(confirm)confirm.disabled=false;
+    fineMessage(good
+      ? `CHECK COMPLETE ✓ Average ${Math.round(avg)} px, worst ${Math.round(worst)} px (bias X ${Math.round(biasX)}, Y ${Math.round(biasY)}). Confirm to continue.`
+      : `CHECK COMPLETE · Average ${Math.round(avg)} px, worst ${Math.round(worst)} px (bias X ${Math.round(biasX)}, Y ${Math.round(biasY)}). Adjust the dot opposite the bias and check again, or continue knowing accuracy may vary.`);
+  }
+
   function bindClick(id,fn){const el=wrap.querySelector('#'+id); if(el)el.addEventListener('click',fn);}
+  // In-game quick tune: re-use the SAME illustrated V7.3 fine-tuning page.
+  // Keep the canvas in the background, freeze game timers and avoid any
+  // automatic stage navigation while the player changes X/Y offsets.
+  function canOpenInGameFineTune(){
+    return page==='entered' &&
+      window.LOOOOK_INPUT?.getMode?.()==='gaze' &&
+      !!fineAdjustApi()?.ready?.();
+  }
+  function openInGameFineTune(){
+    if(!canOpenInGameFineTune())return false;
+    fineTuneDuringGame=true;
+    window.LOOOOK_INPUT?.setPaused?.(true);
+    document.body.classList.add('looook-welcome-active');
+    shell.appendChild(wrap);
+    draw('fineTune');  // Activates preview-only gaze; no gameplay clicks.
+    last=performance.now();
+    requestAnimationFrame(tick);
+    return true;
+  }
+  function resumeGameAfterFineTune(){
+    fineCheck=null;
+    fineTuneDuringGame=false;
+    // Clear the preview-only lock and restore game gaze without refreshing.
+    fineAdjustApi()?.setPreviewOnly?.(false);
+    page='entered';
+    syncPracticeCursor();
+    wrap.remove();
+    document.body.classList.remove('looook-welcome-active');
+    window.LOOOOK_INPUT?.setPaused?.(false);
+    // The original tick() loop ends when the overlay is detached.
+    // The continuous MediaPipe tracking loop stays alive all along.
+  }
+  // Public hook called by the Eye Control button inside gaze.js.
+  window.LOOOOK_ONBOARDING = Object.freeze({
+    openInGameFineTune,
+    canOpenInGameFineTune
+  });
+
+  // Eye tracking owns the calibration sessions. Listen for authoritative
+  // completion events rather than guessing from status text on animation frames.
+  window.addEventListener('looook:calibration', event => {
+    const {phase, reason} = event.detail || {};
+    if(phase==='nine-start' && page==='entered'){
+      fullCalibrationDuringGame=true;
+      window.LOOOOK_INPUT?.setPaused?.(true);
+    }
+    if(phase==='five-start' && (page==='calibrating' || page==='ready')){
+      draw('fiveCalibration');
+    }
+    if(phase==='nine-failed'){
+      if(fullCalibrationDuringGame){
+        fullCalibrationDuringGame=false;
+        window.LOOOOK_INPUT?.setPaused?.(false);
+      }else if(fineTuneDuringGame){
+        draw('ready');
+        const note=wrap.querySelector('#ob-ready-message');
+        if(note)note.textContent='9-point data unusable — ' + (reason || 'no reliable eye signal') + '. This is NOT a second automatic 9-point run. Retry only when ready.';
+      }else if(page==='calibrating'){
+        draw('ready');
+        const note=wrap.querySelector('#ob-ready-message');
+        if(note)note.textContent='9-point data unusable — ' + (reason || 'no reliable eye signal') + '. This is NOT a second automatic 9-point run. Retry only when ready.';
+      }
+    }
+    if(phase==='five-complete'){
+      if(fullCalibrationDuringGame){
+        fullCalibrationDuringGame=false;
+        window.LOOOOK_INPUT?.setPaused?.(false);
+      }else if(fineTuneDuringGame){
+        resumeGameAfterFineTune();
+      }else if(page==='calibrating' || page==='fiveCalibration' || page==='fiveFailed'){
+        // Restore the ORIGINAL onboarding pages: gaze practice, then the
+        // illustrated 'GREAT! YOU'RE READY!' / 'START THE ADVENTURE' page.
+        // Never bypass the child's first-chapter entry experience.
+        celebrated=false;
+        draw('practice');
+      }
+    }
+    if(phase==='five-failed'){
+      if(fullCalibrationDuringGame){
+        // Keep the accepted nine-point mapping and the existing chapter.
+        fullCalibrationDuringGame=false;
+        window.LOOOOK_INPUT?.setPaused?.(false);
+      }else if(page==='fiveCalibration' || page==='calibrating'){
+        draw('fiveFailed');
+      }
+    }
+  });
+
   function enterGame(){
+    fineTuneDuringGame=false;
+    fineAdjustApi()?.setPreviewOnly?.(false);
+    const gameInput=window.LOOOOK_INPUT;
+    const wasGaze=gameInput?.getMode?.()==='gaze';
     doneTriggered=true;
     page='entered';
     syncPracticeCursor();
     wrap.remove();
     document.body.classList.remove('looook-welcome-active');
     document.getElementById('eyePanel')?.classList.remove('onboard-active');
-    // The original canvas home stays in place. We do not force an internal game transition.
-    // Player continues via START ADVENTURE, keeping the original game logic untouched.
+
+    // Mouse mode intentionally keeps its pre-existing direct Chapter 1 path.
+    // Eye mode must show the ORIGINAL canvas introduction screen:
+    // 'A little eye-control practice' → 'BEGIN COLLECTING' → Flower Garden.
+    if(!wasGaze)return;
+
+    requestAnimationFrame(()=>{
+      const state=gameInput?.getState?.();
+      if(state==='calibration' || state==='flower')return;
+      if(state!=='home'){
+        console.warn('LOOOOK: cannot open Chapter 1 intro from',state);
+        return;
+      }
+      const rect=game.getBoundingClientRect();
+      if(!rect.width || !rect.height)return;
+      // Existing canvas START ADVENTURE button: x482..832, y350..413.
+      const x=rect.left+(650/1280)*rect.width;
+      const y=rect.top+(381/720)*rect.height;
+      const EventType=typeof PointerEvent==='function'?PointerEvent:MouseEvent;
+      gameInput.setMode('mouse');
+      try{
+        game.dispatchEvent(new EventType('pointerdown',{
+          bubbles:true,cancelable:true,clientX:x,clientY:y,
+          pointerType:'mouse',button:0
+        }));
+        game.dispatchEvent(new EventType('pointerleave',{
+          bubbles:false,clientX:x,clientY:y,pointerType:'mouse'
+        }));
+      }finally{
+        gameInput.setMode('gaze');
+      }
+      if(gameInput.getState?.()!=='calibration'){
+        console.warn('LOOOOK: Chapter 1 intro failed to open; state:',gameInput.getState?.());
+      }
+    });
   }
   // v24: Mouse Mode skips the canvas home menu and starts Chapter 1 directly.
   // Use the existing Chapter 1 canvas button's original pointer handler, rather
@@ -541,6 +922,14 @@
       draw('prep');
     }
     else if(id==='ob-how')draw('how');
+    else if(id==='ob-return-game' && fineTuneDuringGame)resumeGameAfterFineTune();
+    else if(id==='ob-retry-five'){
+      if(window.LOOOOK_GAZE_CALIBRATION?.startFivePoint?.())draw('fiveCalibration');
+    }
+    else if(id==='ob-continue-nine'){
+      if(fineTuneDuringGame)resumeGameAfterFineTune();
+      else { celebrated=false; draw('practice'); }
+    }
     else if(id==='ob-back'){
       wrap.querySelector('#ob-back')?.classList.add('ep14-selected');
       if (eyePanel && !eyePanel.classList.contains('is-collapsed')) toggle?.click();
@@ -570,6 +959,37 @@
     }else if(id==='ob-retry'||id==='ob-recalibrate'){
       calibrationStarted=false;
       draw(calibrate.disabled?'prep':'ready');
+    }else if(page==='fineTune' && id?.startsWith('ob-fine-')){
+      if(id==='ob-fine-left')adjustFine(-5,0);
+      else if(id==='ob-fine-right')adjustFine(5,0);
+      else if(id==='ob-fine-up')adjustFine(0,-5);
+      else if(id==='ob-fine-down')adjustFine(0,5);
+      else if(id==='ob-fine-reset'){
+        if(!fineCheck){fineAdjustApi()?.reset?.();syncFineOffsetReadout();fineResult=null;
+          wrap.querySelector('#ob-fine-confirm').disabled=false;
+          setFineTarget(0);fineMessage('Offsets reset. You may CONTINUE directly or CHECK 5 SPOTS.');}
+      }
+      else if(id==='ob-fine-check'){
+        if(fineCheck){fineCheck=null;setFineTarget(0);fineMessage('Check cancelled. You may CONTINUE.');}
+        else startFineCheck();
+      }
+      else if(id==='ob-fine-confirm'){
+        // Five-point test remains OPTIONAL. During gameplay, Continue simply
+        // closes this overlay and resumes the exact chapter/progress.
+        fineCheck=null;
+        if(fineTuneDuringGame){
+          resumeGameAfterFineTune();
+        }else{
+          celebrated=false;
+          draw('practice');
+        }
+      }
+      else if(id==='ob-fine-recalibrate'){
+        fineCheck=null;
+        fineAdjustApi()?.setPreviewOnly?.(false);
+        calibrationStarted=false;
+        draw('ready');
+      }
     }else if(id==='ob-enter')enterGame();
   });
   document.body.classList.add('looook-welcome-active');
@@ -596,7 +1016,13 @@
         else if(s.includes('loading'))m.textContent='Loading eye tracking...';
       }
     }
-    if(page==='calibrating'&&calibrationStarted&&calibrated)draw('practice');
+    // Wait for the explicit five-point completion event before entering the game.
+    // The old status-based branch skipped mandatory five-point refinement.
+    if(page==='fineTune'){
+      if(fineCheck)progressFineCheck(t,!!fineAdjustApi()?.ready?.() && s.includes('eye mode on'));
+      if(!fineCheck && !fineAdjustApi()?.ready?.() && s.includes('head'))
+        fineMessage('HEAD MOVED · Recenter your face. The cursor is paused to avoid false drift.');
+    }
     if(page==='practice'){
       if(!calibrated){dwell=0;}
       else {
@@ -653,15 +1079,35 @@
         getComputedStyle(cursor).display!=='none');
       const cx=c ? c.left+c.width/2 : NaN;
       const cy=c ? c.top+c.height/2 : NaN;
-      // The visible button is the actual hitbox: no off-center extra ring.
+      // Keep the art and the real button exactly where C placed them.
+      // Only the invisible gaze hit area is slightly larger (never near the bee).
+      const padX=r ? Math.min(42,Math.max(20,r.width*.11)) : 0;
+      const padY=r ? Math.min(25,Math.max(12,r.height*.28)) : 0;
       const hovering=!!(calibrated && visible && r && Number.isFinite(cx) &&
-        Number.isFinite(cy) && cx>=r.left && cx<=r.right && cy>=r.top && cy<=r.bottom);
-      doneDwell=Math.max(0,Math.min(2,doneDwell+(hovering?dt:-dt*2)));
-      button?.classList.toggle('ob-gaze-holding',hovering);
+        Number.isFinite(cy) && cx>=r.left-padX && cx<=r.right+padX &&
+        cy>=r.top-padY && cy<=r.bottom+padY);
+      if(!calibrated){
+        doneDwell=0;
+        doneMissSeconds=0;
+      }else if(hovering){
+        doneMissSeconds=0;
+        doneDwell=Math.min(2,doneDwell+dt);
+      }else{
+        doneMissSeconds+=dt;
+        // Brief tracking gaps are forgiven; a sustained miss gradually decays.
+        if(doneMissSeconds>START_GAZE_GRACE_SECONDS){
+          doneDwell=Math.max(0,doneDwell-dt*START_GAZE_DECAY_PER_SECOND);
+        }
+      }
+      const inGrace=calibrated && !hovering && doneDwell>0 &&
+        doneMissSeconds<=START_GAZE_GRACE_SECONDS;
+      button?.classList.toggle('ob-gaze-holding',hovering||inGrace);
       const fill=wrap.querySelector('#ob-enter-progress');
       if(fill)fill.style.width=(doneDwell/2*100).toFixed(1)+'%';
       const hint=wrap.querySelector('#ob-enter-hint');
-      if(hint)hint.textContent=hovering?'Keep looking... '+Math.ceil(2-doneDwell)+'s':'Look at the button for 2 seconds to start';
+      if(hint)hint.textContent=hovering
+        ? 'Keep looking... '+Math.ceil(2-doneDwell)+'s'
+        : inGrace ? 'Hold steady...' : 'Look at the button for 2 seconds to start';
       if(doneDwell>=2 && button){
         doneTriggered=true;
         button.classList.add('ob-gaze-confirmed');
@@ -670,5 +1116,21 @@
     }
     requestAnimationFrame(tick);
   }
+  // Escape cancels quick in-game adjustments and resumes playing. Offsets
+  // already changed remain in effect; RESET is available on the page.
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && fineTuneDuringGame && page==='fineTune'){
+      event.preventDefault();
+      resumeGameAfterFineTune();
+    }
+  });
+  // Arrow-key adjustments while the fine-tune page is visible.
+  window.addEventListener('keydown',event=>{
+    if(page!=='fineTune' || fineCheck || event.altKey || event.metaKey || event.ctrlKey)return;
+    const moves={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]};
+    const move=moves[event.key];
+    if(move){event.preventDefault();adjustFine(...move);}
+  });
+
   requestAnimationFrame(tick);
 })();

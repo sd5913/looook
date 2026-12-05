@@ -221,8 +221,21 @@ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 let inputMode='mouse';
 let lastGazeAt=0;
+// V7.4: temporarily freeze chapter logic while the illustrated quick tune
+// overlay is open. This does not reset the level or change mouse rules.
+let gamePausedForFineTune=false;
 
 window.LOOOOK_INPUT={
+  setPaused(value){
+    gamePausedForFineTune=!!value;
+    if(gamePausedForFineTune){
+      mouse.inside=false;
+      resetHold();
+      clearMenuHeat();
+    }
+    return gamePausedForFineTune;
+  },
+  isPaused(){return gamePausedForFineTune;},
   setMode(mode){
     const next=mode==='gaze'?'gaze':'mouse';
     if(next!==inputMode){
@@ -896,6 +909,7 @@ function update(dt){
     }
 
   }else if(state==='cream'){
+    // Chapter 3: current cream puff only. Visual artwork and mouse rules unchanged.
     const dx=mouse.x-cake.x,dy=mouse.y-cake.y;
     const norm=Math.hypot(dx/214,dy/118);
     const angle=(Math.atan2(dy/118,dx/214)+TAU)%TAU;
@@ -905,16 +919,59 @@ function update(dt){
     const a=-Math.PI/2+(cream+.5)*TAU/10;
     const px=cake.x+Math.cos(a)*208;
     const py=cake.y+Math.sin(a)*113;
-    const valid=mouse.inside&&(
-      inputMode==='gaze'
-        ? Math.hypot(mouse.x-px,mouse.y-py)<(79*LOOOOK_GAZE_RANGE_V27)
-        : norm>.70&&norm<1.26&&sector===cream
-    );
-    if(dwell('cream-'+cream,valid,dt,
-      inputMode==='gaze'?.65:.44)){
-      cream++;
-      toast('Cream swirl!');
-      if(cream===10)transition('creamDone');
+
+    if(inputMode==='gaze'){
+      // A single active target: never count completed or future cream puffs.
+      // Slightly elliptical tolerance absorbs horizontal and vertical drift.
+      const inTarget=mouse.inside &&
+        Math.pow((mouse.x-px)/126,2)+
+        Math.pow((mouse.y-py)/110,2)<1;
+
+      // Keep the game-state dwell clock through brief tracking jitter.
+      // The next puff needs a genuine gaze shift, preventing auto-completion.
+      const assist=update.creamGazeAssist ||
+        (update.creamGazeAssist={target:-1,miss:0,waitMove:false,x:0,y:0});
+      if(assist.target!==cream){
+        assist.target=cream;
+        assist.miss=0;
+      }
+      if(assist.waitMove && mouse.inside &&
+         Math.hypot(mouse.x-assist.x,mouse.y-assist.y)>42){
+        assist.waitMove=false;
+      }
+
+      const key='cream-'+cream;
+      if(inTarget && !assist.waitMove){
+        assist.miss=0;
+        if(hold.key!==key){hold.key=key;hold.t=0;}
+        hold.t+=dt;
+        if(hold.t>=.65){
+          assist.x=mouse.x;
+          assist.y=mouse.y;
+          assist.waitMove=true;
+          assist.miss=0;
+          resetHold();
+          cream++;
+          toast('Cream swirl!');
+          if(cream===10)transition('creamDone');
+        }
+      }else if(hold.key===key){
+        // Freeze for 0.40 s; then fade progress instead of instantly losing it.
+        assist.miss+=dt;
+        if(assist.miss>.40){
+          hold.t=Math.max(0,hold.t-dt*.75);
+          if(hold.t<=0){resetHold();assist.miss=0;}
+        }
+      }
+    }else{
+      // Original mouse behavior is deliberately unchanged.
+      update.creamGazeAssist=null;
+      const valid=mouse.inside&&norm>.70&&norm<1.26&&sector===cream;
+      if(dwell('cream-'+cream,valid,dt,.44)){
+        cream++;
+        toast('Cream swirl!');
+        if(cream===10)transition('creamDone');
+      }
     }
 
   }else if(state==='honey'){
@@ -1892,25 +1949,27 @@ cv.addEventListener('pointerdown',e=>{
 // ========================================
 
 function frame(t){
-  let dt=Math.min((t-last)/1000,.045);
+  // The first RAF timestamp may precede performance.now(): never step time backwards.
+  let dt=Math.max(0,Math.min((t-last)/1000,.045));
   last=t;
 
-  if(
-    inputMode==='gaze'&&
-    t-lastGazeAt>550
-  ){
-    mouse.inside=false;
-    resetHold();
+  if(!gamePausedForFineTune){
+    if(
+      inputMode==='gaze'&&
+      t-lastGazeAt>550
+    ){
+      mouse.inside=false;
+      resetHold();
+    }
+    update(dt);
+    gazeMenu(dt);
   }
-
-  update(dt);
-  gazeMenu(dt);
 
   ctx.clearRect(0,0,W,H);
   draw();
 
-  // Draw the accumulated attention indicator.
-  drawMenuHeat();
+  // Draw the accumulated attention indicator only during gameplay.
+  if(!gamePausedForFineTune)drawMenuHeat();
 
   requestAnimationFrame(frame);
 }
