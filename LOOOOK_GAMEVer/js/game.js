@@ -96,8 +96,24 @@ let honeyTiles=new Set(),honeyPath=[];
 // Each item records its type and placement, so repeats are allowed.
 let chosen=null,decorations=[];
 let lastGazeDecorPoint=null;
-const decorButtons=[{x:373,y:660},{x:510,y:660},{x:647,y:660}];
-const decorFinish={x:880,y:635,w:295,h:57};
+// LOOOOK_DECOR_RIGHT_EYE_FRIENDLY_V1 — final chapter only.
+// Put the ingredient controls beside (not below) the cake to make gaze
+// selection easier. Coordinates are in the existing 1280 x 720 game canvas.
+const decorButtons=[{x:1084,y:222},{x:1084,y:328},{x:1084,y:434}];
+const decorCard={x:1026,w:232,h:88};
+const decorFinish={x:1026,y:515,w:232,h:66};
+// The three tall cards are easy to target without overlapping the cake.
+// Small added tolerance is applied to gaze only, beyond the visible cards.
+function decorButtonIndex(p){
+  if(!p.inside)return -1;
+  const px=inputMode==='gaze'?18:0;
+  const py=inputMode==='gaze'?7:0;
+  return decorButtons.findIndex(b=>{
+    const top=b.y-decorCard.h/2;
+    return p.x>=decorCard.x-px&&p.x<=decorCard.x+decorCard.w+px&&
+      p.y>=top-py&&p.y<=top+decorCard.h+py;
+  });
+}
 const decorMax=60;
 const decorSelectSeconds=1.15;
 const decorPlaceSeconds=1.45;
@@ -805,7 +821,7 @@ function update(dt){
           inputMode==='gaze'?Math.round(86*LOOOOK_GAZE_RANGE_V27):52,
           inputMode==='gaze'?Math.round(80*LOOOOK_GAZE_RANGE_V27):58)
       );
-      if(dwell('flower-'+index,index>=0,dt,5)){
+      if(dwell('flower-'+index,index>=0,dt,3)){
         pendingFlower=index;
         targetFlower=index;
         carrying=true;
@@ -1022,8 +1038,7 @@ function update(dt){
 
   }else if(state==='decorate'){
     // Both Mouse and Eye Mode use dwell. Hovering/clicking is not instantaneous.
-    const idx=decorButtons.findIndex(b=>mouse.inside&&
-      Math.hypot(mouse.x-b.x,mouse.y-b.y)<45);
+    const idx=decorButtonIndex(mouse);
     if(idx>=0){
       if(dwell('decor-select-'+idx,true,dt,decorSelectSeconds)){
         chosen=idx;
@@ -1193,7 +1208,7 @@ function draw(){
     const completed=state==='flowerDone';
     header('CHAPTER 1 · COLLECT THE HONEY',
       completed ? 'Sweet success! Your honey jar is full!' :
-      collectPhase==='idle'?'Hold on any flower for 5 seconds':
+      collectPhase==='idle'?'Hold on any flower for 3 seconds':
       'Watch the bee deliver the nectar!',
       `${flowers}/5`);
     for(let i=0;i<5;i++){
@@ -1212,7 +1227,7 @@ function draw(){
         txt('✓',flowerPos[i][0]+42,flowerPos[i][1]-45,18,'#8a7652');
       }
       if(collectPhase==='idle'&&hold.key==='flower-'+i)
-        ring(...flowerPos[i],hold.t/5,55);
+        ring(...flowerPos[i],hold.t/3,55);
     }
     // Same garden scene and sprites remain visible behind the final panel.
     jar(jarCenter.x,jarCenter.y,visibleBottle);
@@ -1353,24 +1368,31 @@ function draw(){
           ring(mouse.x,mouse.y,hold.t/decorPlaceSeconds,35);
         }
       }
-      // Three floating circles — no rectangular white toolbar.
-      // The ingredient controls rest directly on the bakery countertop.
+      // Large labelled ingredient cards, moved to the RIGHT of the cake.
+      // The cards are outside the allowed cake-placement region, so a player
+      // can select another fruit without accidentally placing an item.
       for(let i=0;i<3;i++){
         const b=decorButtons[i];
-        ellipse(b.x,b.y+3,40,40,'#8f665223');
-        ellipse(b.x,b.y,37,37,
+        round(decorCard.x,b.y-decorCard.h/2,
+          decorCard.w,decorCard.h,25,
+          chosen===i?'#ffecf3':'#fffaf7f0',
+          chosen===i?C.deep:'#e5cbd0');
+        ellipse(b.x,b.y+3,41,41,'#8f665223');
+        ellipse(b.x,b.y,38,38,
           chosen===i?'#ffe8f0':'#fff9f4',
           chosen===i?C.deep:'#e2b9b9',chosen===i?4:2);
-        decoDraw(i,b.x,b.y,0.67);
+        decoDraw(i,b.x,b.y,0.89);
+        txt(['STRAWBERRY','BLUEBERRY','STAR'][i],
+          1190,b.y,14,chosen===i?C.deep:C.ink);
         if(hold.key==='decor-select-'+i)
-          ring(b.x,b.y,hold.t/decorSelectSeconds,43);
+          ring(b.x,b.y,hold.t/decorSelectSeconds,45);
       }
       const canFinish=decorations.length>0;
-      round(decorFinish.x,decorFinish.y,decorFinish.w,decorFinish.h,20,
+      round(decorFinish.x,decorFinish.y,decorFinish.w,decorFinish.h,22,
         canFinish?C.deep:'#e5dce0',canFinish?'#c96186':'#d4cbd0');
       txt('FINISH DECORATING',decorFinish.x+decorFinish.w/2,
-        decorFinish.y+decorFinish.h/2,19,canFinish?'#ffffff':C.dim);
-      txt(chosen===null?'Hold on a topping to select':
+        decorFinish.y+decorFinish.h/2,18,canFinish?'#ffffff':C.dim);
+      txt(chosen===null?'Choose a topping on the right':
           'Hold on the cake to place · move to a new spot to repeat',
           640,602,17,C.dim);
     }
@@ -1786,7 +1808,10 @@ function scoreMenuArea(area){
 
   const [,x,y,w,h]=area;
   if(area[0]==='finishDecor'){
-    return mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h ? 1 : 0;
+    // Use a larger gaze-safe target around the raised FINISH button.
+    // Only the gaze menu uses this margin; mouse clicking stays exact.
+    return mouse.x>=x-16&&mouse.x<=x+w+16&&
+      mouse.y>=y-14&&mouse.y<=y+h+15 ? 1 : 0;
   }
 
   // Calculate distance outside the visible button.
