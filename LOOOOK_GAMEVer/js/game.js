@@ -354,10 +354,13 @@ function ring(x,y,p,r=39){
   ellipse(x,y,r+7,r+7,null,'#ffffffaf',2);
 }
 function toast(t){
+  window.dispatchEvent(new CustomEvent("looook:feedback", {detail:{message:t}}));
   message=t;
   messageTime=2.2;
 }
 function transition(s){
+  /* LOOOOK_AUDIO_ORIGINAL_V1 */
+  window.dispatchEvent(new CustomEvent("looook:scene", {detail:{stage:s}}));
   completedTimes[state]=time;
   state=s;
   time=0;
@@ -819,7 +822,11 @@ function update(dt){
         collectClock=0;
         if(finished==='toFlower')collectPhase='collect';
         else if(finished==='collect')collectPhase='toJar';
-        else if(finished==='toJar')collectPhase='pour';
+        else if(finished==='toJar'){
+          collectPhase='pour';
+          // LOOOOK_AUDIO_V2_POUR
+          window.dispatchEvent(new CustomEvent('looook:interaction',{detail:{kind:'honey-pour'}}));
+        }
         else if(finished==='pour'){
           collectedFlowers.add(pendingFlower);
           flowers=collectedFlowers.size;
@@ -848,6 +855,8 @@ function update(dt){
       let vx=aim.x-bee.x,vy=aim.y-bee.y;
       let dd=Math.hypot(vx,vy);
       if(dd>6){
+        // LOOOOK_AUDIO_V2_FLIGHT: quiet wings while moving.
+        window.dispatchEvent(new CustomEvent('looook:interaction',{detail:{kind:'bee-flying'}}));
         let speed=Math.min(210*dt,dd);
         bee.x+=vx/dd*speed;
         bee.y+=vy/dd*speed;
@@ -993,8 +1002,14 @@ function update(dt){
         }
         if(!unobstructed)honeyPath.push(null);
         honeyPath.push(p);
-        if(unobstructed)honeyDistance+=Math.min(d(prev,p),50);
+        if(unobstructed){
+          const honeyBeforeStroke=honeyDistance;
+          honeyDistance+=Math.min(d(prev,p),50);
+          if(honeyDistance>honeyBeforeStroke) window.dispatchEvent(new CustomEvent('looook:interaction',{detail:{kind:'honey-stroke'}})); // LOOOOK_AUDIO_V10_REAL_HONEY_STROKE
+        }
       }
+      // LOOOOK_AUDIO_V2_DRAW: gentle drawing sound, throttled by the audio module.
+      window.dispatchEvent(new CustomEvent('looook:interaction',{detail:{kind:'honey-draw'}}));
       honeyTiles.add(`${Math.floor((p.x-425)/20)}:${Math.floor((p.y-295)/20)}`);
     }else if(honeyPath.length&&honeyPath[honeyPath.length-1]!==null){
       honeyPath.push(null);
