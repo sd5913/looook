@@ -1,558 +1,140 @@
+# LOOOOK — A Gaze Adventure
 
-# LOOOOK
-### Look · Hold · Shift · Follow · Navigate · Create
+**SD5913 Group Project · 2026**  
+**Interactive browser game · Webcam-controlled gaze interaction · Mouse alternative**
 
-**A Gaze-Controlled Visual Attention Game**
+**[▶ Play LOOOOK online](https://jazzy-dasik-206a6c.netlify.app/)** · **[Source repository](https://github.com/sd5913/looook)** · **[2026 course showcase PR #30](https://github.com/sd5913/projects-2026/pull/30)**
 
-LOOOOK is an interactive web-based serious game that explores how eye gaze can become both a game controller and a mechanism for practising visual attention.
+## 1. Concept and audience
 
-The project is designed with children aged approximately 7–12 with ADHD-related attention challenges in mind. Players use an ordinary webcam to interact with a friendly bee, collect honey, navigate through a garden, and create their own honey cake.
+**LOOOOK makes looking the interaction itself.** In a cheerful bee-and-bakery adventure, players use gaze to select flowers, maintain attention, shift between targets, steer through a route and maze, draw, and place cake decorations. Rather than using the eye simply as a replacement mouse pointer, the game explores **look → hold → shift → follow → navigate → create** as a sequence of increasingly varied interactions.
 
-Rather than simply replacing the mouse with eye movement, LOOOOK explores sustained attention, selective attention, attention shifting, visual tracking, and voluntary gaze control through progressively different gameplay activities.
+LOOOOK is designed for children aged approximately **7–12**, including children with ADHD. Through playful gaze-based activities such as sustained looking, shifting attention, following moving targets and navigating interactive challenges, the project aims to help young players **practise attention and visual focus** in an engaging, creative way.
 
-**Course:** SD5913 — Creative Programming for Designers and Artists  
-**Project type:** Gaze-controlled serious game / Interactive web experience  
-**Team:** Three-person collaborative project  
-**Technology:** HTML, CSS, JavaScript, MediaPipe Face Landmarker, HTML Canvas
+## 2. Play and interaction
 
-> **Important:** LOOOOK is an experimental interaction and design research prototype. It is not a medical device and does not provide ADHD diagnosis, treatment, or clinically validated therapeutic outcomes.
+1. **Welcome:** Choose **Play with Eyes**, or **Play with Mouse** for a camera-free alternative.
+2. **Personalize gaze control:** Grant webcam permission, complete **nine-point calibration** followed by **five-point refinement**, and continue through the gaze-practice and chapter-introduction screens. **Manual Calibration** remains available in the left-side Eye Control panel.
+3. **Chapter 1 — Collect Honey:** Sustain gaze on flowers for **3 seconds** to collect nectar, then complete the honey-collection loop. The countdown ring and the instruction were updated to match the shorter dwell time.
+4. **Chapter 2 — Fly Home:** Direct the bee along a route and through a maze, using continuous gaze guidance and checkpoint feedback.
+5. **Chapter 3 — Make the Cake:** Complete cream and honey interactions, select **strawberry, blueberry or star** from the larger targets on the **right**, place them on the cake, then choose the raised **FINISH** control.
+6. **Completion:** Follow the game's completion/transition screens. Animated graphics, background music and sound effects support play.
 
----
+The interface can keep the green cursor visible at its last reliable location when camera tracking briefly drops. **A paused or stale cursor should not trigger game selections**; it is a visual status indicator, not evidence that gaze is still being detected.
 
-## 1. Project Overview
+## 3. Try the live version
 
-### Concept
+**Public game URL:** https://jazzy-dasik-206a6c.netlify.app/
 
-LOOOOK follows a small bee on a journey to make a honey cake.
+The demo is hosted as a static HTTPS site on Netlify. The team configured its production visibility to **Public**. A fresh-browser check is recommended before assessment to confirm there is no login/password gate and that camera and sound work in the published build.
 
-Players complete three connected chapters by directing their visual attention toward different objects, targets, and pathways.
+For eye mode: use a desktop computer with a webcam, sit facing the screen, allow camera access, and keep lighting and viewing position reasonably steady. Internet access is required for the externally loaded MediaPipe library/model resources. Browsers may wait for a user interaction before playing audio. If webcam access fails, try the **Play with Mouse** mode.
 
-The experience progresses through:
+**Deployment maintenance:** The current Netlify site was created by uploading a copy of the game folder, not by connecting the Git repository. When the game files change, upload the revised site again and re-test the public URL.
 
-**Look → Hold → Shift → Follow → Navigate → Create**
+## 4. Run the source locally
 
-These interactions explore how players understand and intentionally control their gaze.
+**Prerequisites:** Modern desktop browser (Chrome was used in the team's checks), Python 3 or another static HTTP server, webcam for eye mode, and internet access for remote dependencies. There is **no npm build step**.
 
-### Design Goals
-
-- Explore eye gaze as an alternative interaction method.
-- Encourage sustained visual attention through dwell-based tasks.
-- Support intentional attention shifting between targets.
-- Explore continuous gaze control through movement and drawing.
-- Provide clear visual feedback for gaze-based interactions.
-- Create a playful and accessible experience using a standard webcam.
-
----
-
-## 2. Game Experience
-
-### Chapter 1 — Collect the Honey
-
-The player enters a flower garden and helps a bee collect nectar.
-
-Gameplay:
-
-1. Look toward a flower.
-2. Maintain attention on the flower to collect nectar.
-3. Shift attention toward the honey jar.
-4. Hold attention on the jar to store nectar.
-5. Repeat until five portions of honey have been collected.
-
-Main interactions:
-
-- Gaze target selection
-- Dwell detection
-- Attention shifting
-- Visual progress feedback
-
-The chapter explores sustained and selective visual attention.
-
-### Chapter 2 — Fly Home
-
-After collecting honey, the bee must return home.
-
-The chapter contains two activities.
-
-**Bee Flight**
-
-The player guides the bee through four checkpoints using gaze direction and target positioning.
-
-**Bee Maze**
-
-The player guides the bee along a winding path toward the bakery.
-
-The current gaze prototype includes assistance for following the intended path to accommodate approximate eye-position estimation.
-
-Main interactions:
-
-- Continuous gaze-based movement
-- Directional control
-- Visual tracking
-- Spatial attention
-
-### Chapter 3 — Make the Cake
-
-The player uses gaze to prepare and decorate a honey cake.
-
-**Spread Cream**
-
-Follow a sequence of cream targets around the cake.
-
-**Draw Honey**
-
-Move gaze across the cake surface to create a honey trail.
-
-**Add Decorations**
-
-Select and place a strawberry, blueberries, and a star through gaze-based interaction.
-
-Main interactions:
-
-- Guided gaze movement
-- Gaze trajectory drawing
-- Dwell-based object selection
-- Gaze-based placement
-
-### Result Screen
-
-The completed game displays the honey cake and a session summary, including gameplay progress and selected interaction measurements.
-
-These measurements are intended for game feedback and usability evaluation, not medical assessment.
-
----
-
-## 3. Eye Tracking Technology
-
-LOOOOK uses MediaPipe Face Landmarker to estimate eye-related features through a standard webcam.
-
-### Processing Pipeline
-
-Webcam  
-↓  
-MediaPipe Face Landmarker  
-↓  
-Facial and iris landmarks  
-↓  
-Personal nine-point calibration  
-↓  
-Estimated screen gaze coordinates  
-↓  
-Smoothing and region-based detection  
-↓  
-Dwell or continuous gaze interaction  
-↓  
-Game actions
-
-### Nine-Point Calibration
-
-Before playing in Eye Mode, users complete a personal nine-point calibration.
-
-The system presents targets across a 3 × 3 arrangement.
-
-Eye-related features are sampled at each target, and the collected values are used to construct an approximate mapping between eye features and game coordinates.
-
-Calibration is necessary because eye movement measurements vary with the user, viewing position, camera setup, and environmental conditions.
-
-The current mapping is experimental and should not be interpreted as precise clinical eye-tracking measurement.
-
-### Region-Based Gaze Interaction
-
-For buttons, flowers, the honey jar, and decorations, LOOOOK uses target-region detection.
-
-Instead of requiring pixel-perfect gaze coordinates, the game allows a surrounding recognition area.
-
-Menu buttons use an accumulated gaze-attention mechanism:
-
-- Attention inside a target increases its activation progress.
-- Attention near the target can contribute partial progress.
-- Brief movements outside the target gradually reduce progress.
-- Reaching the activation threshold triggers the interaction.
-
-This design is intended to improve usability when webcam-based gaze estimates fluctuate.
-
-### Continuous Gaze Interaction
-
-Other activities use estimated gaze position to influence movement and drawing.
-
-Examples include:
-
-- Bee flight
-- Maze navigation
-- Honey drawing
-- Decoration placement
-
-The game currently applies smoothing and some task-specific assistance. Additional accuracy and reliability improvements remain part of the development process.
-
----
-
-## 4. How to Run
-
-### Requirements
-
-- A desktop or laptop computer
-- A working webcam
-- Google Chrome (primary development and test browser)
-- JavaScript enabled
-- Camera permission granted
-- Python 3 or another local HTTP server
-- Internet access to load MediaPipe dependencies and its model
-
-Other browsers and devices have not yet been systematically validated.
-
-### Step 1 — Clone the Repository
-
-Open Terminal:
+From the **repository root** (`looook/`):
 
 ```bash
-git clone https://github.com/sd5913/looook.git
-cd looook
+python3 -m http.server 8000
 ```
 
-### Step 2 — Select the Integrated Game Branch
+Open **http://localhost:8000/LOOOOK_GAMEVer/index.html** in Chrome.
 
-The current integrated gaze-controlled game is maintained in:
-
-`feature/looook-integration`
-
-Switch to this branch:
+Alternatively, from the same repository root:
 
 ```bash
-git switch feature/looook-integration
+python3 -m http.server 8001 --directory LOOOOK_GAMEVer
 ```
 
-### Step 3 — Start a Local Server
+Then open **http://localhost:8001/**.
 
-From the repository root, run:
+**Entry-point warning:** The repository also contains an older root-level `index.html` from gaze experiments. The actual completed game is **`LOOOOK_GAMEVer/index.html`**. Opening the HTML file directly using `file://` is not recommended because camera/security rules and resource loading may fail.
 
-```bash
-python3 -m http.server 8765
-```
+## 5. Implementation
 
-Keep the Terminal window running.
+| Path | Role |
+| --- | --- |
+| `LOOOOK_GAMEVer/index.html` | Game entry, page structure and script loading |
+| `LOOOOK_GAMEVer/js/gaze.js` | Webcam face/iris landmark tracking, nine/five-point calibration, cursor behavior, tracking reliability |
+| `LOOOOK_GAMEVer/js/welcome-onboarding.js` | Welcome page, preparation, gaze practice, chapter entry screens |
+| `LOOOOK_GAMEVer/js/game.js` | Game chapters, dwell progress, flight/maze behavior, cake/decoration interaction |
+| `LOOOOK_GAMEVer/js/audio.js` | Music and sound-effect playback |
+| `LOOOOK_GAMEVer/css/` | Interface presentation and layout |
+| `LOOOOK_GAMEVer/assets/` | Visuals, animations, music and sound assets |
+| `docs/` | Progress, review, peer feedback, credits and release checks |
 
-### Step 4 — Open the Game
+**Stack:** HTML, CSS, JavaScript, Canvas, browser media APIs, and MediaPipe face/iris landmarks. Gaze uses personalized calibration, filtering/smoothing, dwell selection and confidence/recovery checks. Both region-based and continuous gaze interactions are used across the three chapters. Eye position is *estimated* from webcam imagery; no dedicated eye-tracker is required.
 
-Open Chrome and visit:
+## 6. Team and contribution areas
 
-http://localhost:8765/LOOOOK_GAMEVer/index.html
+| Member | GitHub | Primary responsibility |
+| --- | --- | --- |
+| **A — XIONG Ziyan** | [@Elsie-Xiong](https://github.com/Elsie-Xiong) | Gaze-interaction research and implementation, calibration, tracking reliability, gaze–game integration, usability testing and final integration/deployment |
+| **B — ZHU Fu** | [@zhufu643](https://github.com/zhufu643) | Game concept implementation, three-chapter gameplay, interactive mechanics, game-state and progression logic, and playable prototype development |
+| **C — ZENG Ranran** | [@jennirr](https://github.com/jennirr) | Visual direction and UI presentation, illustration/animation assets, AI-assisted art and sound creation, and game audio implementation |
 
-Do not open the integrated game directly through a `file://` URL.
+The team began exploring gaze-based interaction **during the opening week of the group assignment**. The specific A/B/C responsibilities were clarified on **12 November**, when the team finalised the bee-and-bakery game concept, and were recorded in the [project proposal](docs/DEVELOPMENT_LOG.md#design-plan-and-early-technical-work). Development was collaborative: each member led a workstream while reviewing and integrating work at its boundaries.
 
-Webcam access generally requires a secure context such as HTTPS or localhost.
+### A — Gaze technology, usability and integration
 
-### Step 5 — Enable Eye Tracking
+- **Research and prototyping:** Explored WebGazer and MediaPipe/iris-based input; iterated on vertical, three-region, 3×3 region and path-tracking diagnostics to understand gaze direction, offset and drift.
+- **Tracking and calibration:** Worked on calibrated region/dwell input and continuous gaze coordinates, screen mapping and smoothing. Integrated **9-point calibration**, **5-point refinement** and **manual recalibration**.
+- **Reliability and player guidance:** Refined tracking-loss and green-cursor feedback, corrected calibration-to-game transitions, and helped adapt dwell timing and control target placement after playtesting.
+- **Integration and delivery:** Connected gaze input with the playable game, coordinated integration of C's audio changes, checked the combined build, and supported Git, deployment and showcase delivery.
 
-1. Click **Start Camera**.
-2. Allow camera access.
-3. Wait for MediaPipe to initialize.
-4. Click **9-Point Calibration**.
-5. Follow the pink calibration targets with your eyes.
-6. Wait for the calibration to finish.
-7. Confirm that **Eye Mode ON · Tracking** appears.
+### B — Game development and interaction mechanics
 
-A green indicator shows the estimated gaze position.
+- **Playable game architecture:** Developed the bee-adventure prototype, its game states, scene progression and transitions from one activity to the next.
+- **Collecting and navigation:** Implemented the flower/nectar gameplay and the bee's flight and maze challenges, including game feedback, movement and progress conditions.
+- **Bakery and cake interactions:** Built the interactive cake-making stages, including cream/honey actions, topping selection, placement and completion behavior.
+- **Cross-system collaboration:** Adapted gameplay to work with the shared mouse/gaze input flow and collaborated on integration and testing as eye-control behavior evolved.
 
-You can then use gaze to interact with game targets.
+### C — Visual design, animation and audio
 
-### Mouse Mode
+- **Art direction and scene design:** Shaped the colorful bee, garden and bakery presentation, including game graphics, character/environment assets and cohesive visual styling.
+- **Interface and animation:** Created or refined UI visuals, decorative assets, scene presentation and animated feedback to make each chapter more legible and engaging.
+- **AI-assisted asset production:** Used **ChatGPT (OpenAI)** in the illustration and sound workflow; curated, adjusted and organized the assets for the game's visual and auditory needs.
+- **Sound implementation and collaboration:** Developed the `audio.js` sound system and supplied chapter background music and interaction sound effects for integration with the game's events.
 
-Click **Mouse Mode** to switch back to mouse control.
+These descriptions reflect primary areas of contribution, not exclusive file ownership. **A** had a somewhat broader role in the final technical integration and deployment; **B** led the gameplay system; and **C** led visual and audio creation. For source-level evidence, see the [development log](docs/DEVELOPMENT_LOG.md) and the [credits/AI disclosure](docs/CREDITS_AND_AI_DISCLOSURE.md). Selected code examples include [A's gaze work](https://github.com/sd5913/looook/commit/dce4cbc), [B's playable prototype](https://github.com/sd5913/looook/commit/f6d23ac), [C's audio system](https://github.com/sd5913/looook/commit/314763e) and [the shared integration](https://github.com/sd5913/looook/commit/391d3e9).
 
-Mouse Mode is retained for:
+## 7. Development, tutor review and playtesting
 
-- Gameplay comparison
-- Debugging
-- Demonstration
-- Fallback interaction
+A **15 November 2026 formative tutor review** examined the early `main` gaze diagnostics and the path-tracking experiment. The reviewer highlighted the need for a readable README, device-based calibration tests, reliable handling of face loss/stale gaze, distinct samples during calibration, and a dated decision record. Importantly, the review was a **static code review**, not a live webcam usability test. Its original source snapshots and detailed points are documented in the [development log](docs/DEVELOPMENT_LOG.md).
 
-The mouse-controlled prototype can also be explored independently.
+The team also demonstrated the project during tutorial development and invited **classmates to try the game informally**. Reported feedback included difficulty with gaze accuracy, eye strain from long flower dwell, and abrupt entry/exit transitions. Participants' reported accuracy felt better after adding a second five-point refinement pass; this is a **qualitative observation, not an instrument-measured accuracy improvement**. Design changes included a three-second flower dwell, more explicit practice/intro/summary flow, larger and more reachable decoration targets, and a stable visible gaze cursor.
 
-### Recalibration
+See [development and tutor feedback](docs/DEVELOPMENT_LOG.md) and [peer playtest → decision → change](docs/PLAYTEST_AND_DESIGN_DECISIONS.md). These documents distinguish real reported observations from suggested future tests; they do not invent sample sizes, performance metrics, dates of undated playtests or clinical outcomes.
 
-If gaze position becomes inaccurate, run nine-point calibration again.
+## 8. Credits, external dependencies and AI
 
-Keeping the head relatively steady and maintaining consistent lighting may help reduce tracking variation.
+- **Interaction design and programming:** The three named student contributors, with areas of responsibility above.
+- **MediaPipe:** Third-party face/iris-landmark technology used to support webcam tracking. Applicable upstream notices/licences remain in force.
+- **Visual and sound assets:** ZENG Ranran reported using **ChatGPT (OpenAI)** as the generative-AI tool in the visual and audio asset workflow, and selected, refined and integrated the resulting assets into the game. AI-assisted material is credited transparently rather than described as wholly hand-drawn or conventionally recorded by the team. The team reports that no third-party pictures, music recordings, audio samples or other externally sourced media were incorporated into these AI-assisted visual and sound assets.
+- **AI programming and writing assistance:** ChatGPT supported parts of the gaze-code troubleshooting, interface refinements, code/Git integration guidance, online deployment guidance and documentation drafting. The team selected, modified and tested the implementation, and remains responsible for the submitted work.
 
----
+The [full credits and AI disclosure](docs/CREDITS_AND_AI_DISCLOSURE.md) provides the provenance boundaries and pre-release checks. The course brief permits using AI to help build, while requiring transparent credits for code, assets and tools and original or appropriately licensed material. **Permission to use AI for coursework does not automatically grant redistribution rights for every generated asset.**
 
-## 5. Project Structure
+## 9. Known limitations and responsible use
 
-The repository contains separate experiments and game implementations.
+- Webcam gaze is approximate and varies with lighting, glasses, screen/camera position, head motion, blinks and occlusion. Some re-calibration may be needed.
+- Browser/device support beyond desktop Chrome has not been systematically verified; mobile usability is not established.
+- A visible last-known green dot while tracking is paused must not be confused with live gaze or used to activate controls.
+- Auto-playing sound may be blocked until user interaction. MediaPipe loading requires network access.
+- No controlled study, accuracy benchmark or assessment of clinical/educational benefit was conducted as part of the feedback documented here.
+- This student prototype is not medical advice, a diagnostic instrument, or an ADHD treatment. Any future study with children should use appropriate safeguarding, consent and permissions. Do not publish identifiable webcam recordings or personal participant data.
+- The team reports no third-party media incorporated in the AI-assisted art/audio; OpenAI terms and upstream dependency licences should still be respected. Do not put passwords or tokens in this repository.
 
-```text
-looook/
-│
-├── README.md
-│
-├── LOOOOK_GAMEVer/
-│   ├── index.html
-│   ├── README.md
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       ├── game.js
-│       └── gaze.js
-│
-├── v02/
-│   └── index.html
-│
-├── mediapipe-gaze.html
-├── mediapipe-gaze-3targets.html
-├── mediapipe-vertical-test.html
-└── ...
-```
+## 10. Assessment and release evidence
 
-Some experimental directories and files exist on separate Git branches and may not appear in every branch checkout.
+- [Development log and tutor review](docs/DEVELOPMENT_LOG.md)
+- [Peer playtest observations and resulting design decisions](docs/PLAYTEST_AND_DESIGN_DECISIONS.md)
+- [Credits, AI use and asset provenance](docs/CREDITS_AND_AI_DISCLOSURE.md)
+- [Release and course-submission checklist](docs/FINAL_RELEASE_CHECKLIST.md)
+- [Official SD5913 group project brief](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md)
+- [Course showcase pull request #30](https://github.com/sd5913/projects-2026/pull/30)
 
-### Main Files
-
-**LOOOOK_GAMEVer/index.html**
-
-Entry point for the integrated game and webcam controls.
-
-**LOOOOK_GAMEVer/js/game.js**
-
-Game state, chapter progression, drawing, animations, mouse input, and gaze interaction handling.
-
-**LOOOOK_GAMEVer/js/gaze.js**
-
-Camera initialization, MediaPipe tracking, calibration, gaze estimation, and input communication.
-
-**LOOOOK_GAMEVer/css/style.css**
-
-Game layout and visual presentation.
-
-**v02/index.html**
-
-Independent gaze-detection and calibration prototype used during technical development.
-
----
-
-## 6. Git Branches and Experiments
-
-### main
-
-Shared repository branch containing earlier experiments and the standalone game framework.
-
-The mouse-controlled game prototype was developed separately before real gaze integration.
-
-### feature/looook-v01
-
-Early gaze-tracking investigations and experimental interaction tests.
-
-### feature/looook-v02
-
-MediaPipe-based gaze feature experiments, including vertical gaze diagnostics and personal calibration.
-
-### path-tracking
-
-Experimental gaze-controlled path-tracking implementation with checkpoint and recalibration work.
-
-### feature/looook-integration
-
-Current integrated playable prototype combining MediaPipe gaze tracking with the three-chapter game.
-
-**Recommended branch for testing the current eye-controlled game:**
-
-`feature/looook-integration`
-
-These branches document technical exploration and should not be confused with separate completed final products.
-
----
-
-## 7. Development Progress
-
-### November 2026 — Gaze Exploration
-
-Initial experiments investigated webcam-based gaze estimation.
-
-The team compared different iris and eye-related features, with particular attention to vertical gaze separation.
-
-Testing revealed instability and overlapping values in some conditions.
-
-These limitations motivated further feature evaluation and individual calibration.
-
-### November 2026 — Calibration Development
-
-The project progressed toward multi-frame sampling and a nine-point personal calibration system.
-
-Development explored preparation time, visual targets, sample statistics, and user-controlled calibration progression.
-
-### November–December 2026 — Game Development
-
-A three-chapter mouse-controlled prototype was developed with dwell-based interaction, bee movement, maze navigation, and cake decoration.
-
-Mouse input initially simulated gaze to allow parallel development of gameplay.
-
-### December 2, 2026 — First Complete Gaze-Controlled Playthrough
-
-The team integrated camera tracking, nine-point calibration, gaze-based interaction, and the complete game sequence.
-
-A developer successfully completed a full playthrough using the integrated gaze controls.
-
-The experience included:
-
-- Collecting five portions of honey
-- Completing four flight checkpoints
-- Navigating the maze
-- Preparing and decorating the cake
-- Reaching the final result screen
-
-This demonstrates an initial end-to-end playable prototype.
-
-It does not yet establish reliable performance across different participants or environmental conditions.
-
----
-
-## 8. Current Status and Limitations
-
-**Current status: Functional integrated prototype — undergoing usability testing and refinement.**
-
-Implemented functionality:
-
-- Webcam input
-- MediaPipe face and iris landmark tracking
-- Nine-point personal calibration
-- Approximate gaze-to-screen mapping
-- Smoothed gaze position indicator
-- Region-based gaze activation
-- Three connected gameplay chapters
-- Mouse fallback mode
-- Final result screen
-
-### Known Limitations
-
-**Gaze Accuracy**
-
-The estimated gaze point may drift or fluctuate even when the player looks steadily at one target.
-
-**Calibration Sensitivity**
-
-Performance may vary with lighting, glasses, distance, head movement, and camera placement.
-
-**Face Loss and Blinking**
-
-Recovery and interaction-state handling need further systematic testing.
-
-**Gameplay Assistance**
-
-Some flight and maze interactions use target assistance to compensate for limitations of webcam gaze estimation.
-
-**Device Compatibility**
-
-Cross-browser and cross-device performance has not been comprehensively tested.
-
-**External Dependencies**
-
-The integrated gaze tracker currently loads MediaPipe resources from online sources. The webcam-based mode is therefore not guaranteed to work without internet access.
-
----
-
-## 9. Playtesting Plan
-
-The next phase focuses on reliability, usability, and interaction comfort.
-
-### Calibration
-
-- Can a new participant understand the calibration instructions?
-- Can they identify when calibration has succeeded?
-- Does performance change with modest head movement?
-- How do lighting and glasses conditions affect results?
-
-### Tracking Reliability
-
-- Does blinking interrupt interaction appropriately?
-- What happens when the face leaves the camera?
-- Does accumulated dwell progress behave safely during tracking loss?
-- Can users recalibrate successfully?
-- Are stalled or repeated video frames handled correctly?
-
-### Gameplay
-
-- Can players reliably activate buttons?
-- Are dwell targets large enough?
-- Can players comfortably complete the chapters?
-- Which interactions cause false activation or frustration?
-- Does the green gaze indicator help players understand the system?
-
-### Evidence and Iteration
-
-Testing records should include:
-
-- Test date and setup
-- Participant or tester identifier
-- Task and observed behaviour
-- Problems and participant feedback
-- Evidence such as screenshots or recordings
-- Proposed changes
-- Responsible team member
-- Retest outcome
-
-Testing should use appropriate consent and privacy practices. Any future evaluation involving children requires additional ethical consideration and suitable parental or guardian consent.
-
----
-
-## 10. Team Collaboration
-
-LOOOOK is developed by a three-person team working across complementary areas.
-
-**Member A — Eye Tracking and Calibration**
-
-MediaPipe integration, gaze features, calibration, gaze mapping, and technical reliability.
-
-**Member B — Game Logic and Interaction**
-
-Game states, chapter progression, interaction mechanics, and the mouse-controlled prototype.
-
-**Member C — Visual Design and User Experience**
-
-Visual assets, interface presentation, feedback, and experience refinement.
-
-The team collaborates on integration, playtesting, debugging, and documentation.
-
-Individual contributions and final credits will be confirmed and updated for the final submission.
-
----
-
-## 11. Tutor Feedback
-
-The formative review dated November 15, 2026 highlighted the importance of:
-
-1. Clear project documentation and running instructions.
-2. Calibration testing with different participants and conditions.
-3. Reliable behaviour during face loss and interrupted dwell.
-4. Using distinct valid camera observations in calibration.
-5. Dated development and playtesting evidence.
-
-The team is using this feedback to guide the final testing and refinement phase.
-
-Review reference:
-
-https://github.com/sd5913/looook/issues/1
-
----
-
-## 12. AI Use and Credits
-
-AI-assisted tools, including ChatGPT, have been used during development for programming guidance, debugging support, integration planning, and documentation drafting.
-
-Generated suggestions require human review, implementation, and testing. AI-assisted development does not replace participant evaluation or evidence of system reliability.
-
-The project uses MediaPipe technology and web-based resources as described in the technical sections.
-
-Final member attribution, external asset credits, and additional acknowledgements will be reviewed and completed before submission.
-
----
-
-## 13. Next Steps
-
-- Improve gaze stability and coordinate mapping.
-- Validate target activation across participants.
-- Test blink, face loss, camera failure, and recalibration behaviour.
-- Refine chapter interactions and visual feedback.
-- Conduct documented playtesting.
-- Complete final credits, evidence, and submission documentation.
-
----
-
-**LOOOOK — Gaze is not only the controller. Gaze is the interaction and training mechanism.**
